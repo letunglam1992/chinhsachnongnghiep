@@ -60,6 +60,24 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   await p.keyboard.press("Control+A"); await p.keyboard.type("dien mat troi", { delay: 70 }); await p.waitForTimeout(500);
   ok((await p.inputValue("#o-tim")) === "dien mat troi", "mất ký tự khi gõ cụm dài");
 
+  console.log("4b. Nút Quay lại");
+  const hash = async () => await p.evaluate(() => location.hash || "#tong-quan");
+  await p.goto(U); await p.waitForSelector("main h1");
+  ok(await p.locator("#quay-lai").isHidden(), "trang chủ không được hiện nút Quay lại");
+  await p.click('[data-th="2"]'); await p.waitForTimeout(150);   // từ trang chủ vào trang chính sách
+  ok(await p.locator("#quay-lai").isVisible(), "thiếu nút Quay lại ở màn hình con");
+  await p.click("#quay-lai"); await p.waitForTimeout(250);
+  ok((await hash()) === "#tong-quan" && await p.locator("#quay-lai").isHidden(), "Quay lại không về trang chủ: " + await hash());
+  await p.click('[data-nhom="sam"]'); await p.waitForTimeout(150); await p.click("main .dong-cs"); await p.waitForTimeout(200);   // trang chủ → danh sách → chi tiết
+  const chiTiet = await hash(); await p.click("#quay-lai"); await p.waitForTimeout(250);
+  ok(/^#chinh-sach$/.test(await hash()) && /^#cs-/.test(chiTiet), "Quay lại từ trang chi tiết phải về danh sách: " + chiTiet + " → " + await hash());
+  await p.click("#quay-lai"); await p.waitForTimeout(250); ok((await hash()) === "#tong-quan", "Quay lại lần hai phải về trang chủ");
+  await p.goto(U + "#cs-d4"); await p.waitForSelector("main h1"); await p.reload(); await p.waitForSelector("main h1");   // mở thẳng trang chi tiết
+  await p.click("#quay-lai"); await p.waitForTimeout(250); ok((await hash()) === "#tong-quan", "mở thẳng trang chi tiết rồi Quay lại phải về trang chủ: " + await hash());
+  await p.goto(U); await p.waitForSelector("main h1"); await p.click("#o-tim"); await p.keyboard.type("ca phe", { delay: 60 }); await p.waitForTimeout(450);
+  await p.click("main .dong-cs"); await p.waitForTimeout(200); await p.click("#quay-lai"); await p.waitForTimeout(250);
+  ok((await hash()) === "#tim-kiem" && /Kết quả tìm kiếm/.test(await p.locator("main h1").innerText()), "Quay lại từ chi tiết phải về kết quả tìm kiếm: " + await hash());
+
   console.log("5. Bộ tính và tính thời hạn");
   await p.goto(U + "#cong-cu"); await p.fill("[data-k=debt]", "3000"); ok(/504/.test(await p.locator("#calc-kq .lon").innerText()), "lãi suất 3000 triệu phải ra 504");
   await p.click("[data-calcx=uav]"); ok(/125/.test(await p.locator("#calc-kq .lon").innerText()), "tàu bay 250 triệu phải ra 125");

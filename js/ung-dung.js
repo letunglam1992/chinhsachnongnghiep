@@ -231,6 +231,9 @@ function vTimKiem() {
 
 /* ---- Điều hướng ---- */
 var ROUTES = { "tong-quan": vTongQuan, "chinh-sach": vChinhSach, "ho-so": vHoSo, "quy-trinh": vQuyTrinh, "cong-cu": vCongCu, "van-ban": vVanBan, "dien-mau": vDienMau, "gop-y": vGopY, "luu-y": vLuuY, "gioi-thieu": vGioiThieu, "tim-kiem": vTimKiem };
+var viTri = 0, maxViTri = 0;   // vị trí trang hiện tại trong lịch sử của ứng dụng (0 = trang vào đầu tiên)
+(function () { var st = history.state; if (st && typeof st.i === "number") { viTri = st.i; maxViTri = viTri; } else { try { history.replaceState({ i: 0 }, "", location.href); } catch (e) {} } })();
+function ghiViTri() { var st = history.state; if (st && typeof st.i === "number") viTri = st.i; else { viTri = ++maxViTri; try { history.replaceState({ i: viTri }, "", location.href); } catch (e) {} } if (viTri > maxViTri) maxViTri = viTri; }
 var TEN_APP = "Chính sách nông nghiệp Sơn La 2026–2030";
 function render(nav) {
   var h = location.hash.slice(1) || "tong-quan", key = h, v, tieu = "";
@@ -240,12 +243,17 @@ function render(nav) {
   main.innerHTML = v;
   $("#nav").innerHTML = NAV.map(function (n) { return '<a class="nav" href="#' + n[0] + '"' + (n[0] === key ? ' aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span></a>"; }).join("");
   document.title = (tieu ? tieu + " – " : "") + TEN_APP;
-  if (h !== "tim-kiem") { window.scrollTo(0, 0); if (location.search) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} } }
+  var ql = $("#quay-lai"); if (ql) ql.hidden = (h === "tong-quan");
+  if (h !== "tim-kiem") { window.scrollTo(0, 0); if (location.search) { try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) {} } }
   if (nav === true && !(document.activeElement && document.activeElement.id === "o-tim")) { main.focus({ preventScroll: true }); }   // không cướp tiêu điểm khi người dùng đang gõ ở ô tìm kiếm
   var tb = $("#thong-bao"); if (tb) tb.textContent = h === "tim-kiem" ? LAST_N + " kết quả cho " + S.q : (nav === true ? tieu : "");
   $("#ben").classList.remove("mo"); $("#mo-menu").setAttribute("aria-expanded", "false");
+  khoaCuoi = location.href;
 }
-window.addEventListener("hashchange", function () { render(true); });
+var khoaCuoi = location.href;   // địa chỉ của lần vẽ gần nhất, để hashchange và popstate không vẽ trùng
+function dongBo() { if (location.href === khoaCuoi) return; ghiViTri(); render(true); }
+window.addEventListener("hashchange", dongBo);
+window.addEventListener("popstate", dongBo);   // quay lại giữa hai mục có ?q= khác nhau chỉ bắn popstate
 
 /* ---- Sự kiện ---- */
 function toast(t) { var e = $("#tb"); if (e) e.textContent = t; }
@@ -295,13 +303,14 @@ main.addEventListener("input", function (e) {
   if (t.id === "th-ngay") { S.thNgay = t.value; $("#th-kq").innerHTML = timeline(); }
 });
 var tmr;
-function datQuery() { try { history.replaceState(null, "", S.q ? "?q=" + encodeURIComponent(S.q) + "#tim-kiem" : location.pathname + location.hash); } catch (e) {} }
+function datQuery() { try { history.replaceState(history.state, "", S.q ? "?q=" + encodeURIComponent(S.q) + "#tim-kiem" : location.pathname + location.hash); } catch (e) {} khoaCuoi = location.href; }
 $("#o-tim").addEventListener("input", function (e) {
   clearTimeout(tmr); var v = e.target.value;
   tmr = setTimeout(function () { S.q = v.trim(); if (S.q) { if (location.hash !== "#tim-kiem") location.hash = "tim-kiem"; else render(); datQuery(); } else if (location.hash === "#tim-kiem") go("tong-quan"); }, 160);
 });
 $("#o-tim").addEventListener("keydown", function (e) { if (e.key === "Escape") { e.target.value = ""; S.q = ""; if (location.hash === "#tim-kiem") go("tong-quan"); } });
 document.addEventListener("keydown", function (e) { if (e.key === "/" && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $("#o-tim").focus(); } });
+$("#quay-lai").addEventListener("click", function () { if (viTri > 0) history.back(); else go("tong-quan"); });
 $("#mo-menu").addEventListener("click", function () { var b = $("#ben"), o = b.classList.toggle("mo"); this.setAttribute("aria-expanded", o); });
 $("#doi-nen").addEventListener("click", function () { var r = document.documentElement, n = r.getAttribute("data-theme") === "dark" ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("nq42-theme", n); } catch (e) {} });
 try { var q0 = new URLSearchParams(location.search).get("q"); if (q0 && q0.trim()) { S.q = q0.trim(); $("#o-tim").value = S.q; if (!location.hash || location.hash === "#tim-kiem") history.replaceState(null, "", "?q=" + encodeURIComponent(S.q) + "#tim-kiem"); } } catch (e) {}

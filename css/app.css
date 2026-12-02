@@ -126,3 +126,7 @@ main:focus{outline:none}
 /* Thông báo có bản cập nhật */
 .cap-nhat{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;display:flex;gap:12px;align-items:center;background:#0d3327;color:#fff;padding:10px 12px 10px 18px;border-radius:30px;box-shadow:0 8px 28px rgba(0,0,0,.3);font-size:14px;max-width:calc(100vw - 24px)}
 .cap-nhat button{min-height:36px;border-radius:18px;border:0;background:#fff;color:#0d3327;font-weight:600;padding:0 16px;cursor:pointer}
+
+[hidden]{display:none!important}
+#quay-lai{flex:none}
+@media(max-width:860px){#quay-lai{width:44px;padding:0}#quay-lai span{display:none}}
