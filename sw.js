@@ -1,6 +1,6 @@
 /* Chạy khi mất mạng: lưu sẵn vỏ ứng dụng; điều hướng ưu tiên mạng (để nhận bản mới), tài nguyên tĩnh dùng bản lưu rồi cập nhật ngầm.
  * Tăng PHIEN_BAN mỗi lần phát hành để xóa bộ nhớ đệm cũ. */
-const PHIEN_BAN = "nq42-v13";
+const PHIEN_BAN = "nq42-v14";
 const VO = ["./", "index.html", "css/app.css", "manifest.webmanifest",
   "js/khoi-dong.js", "js/thoi-han.js", "js/du-lieu.js", "js/nguyen-van.js", "js/loi.js", "js/docx.js", "js/ung-dung.js",
   "tai-nguyen/icon.svg", "tai-nguyen/icon-192.png", "tai-nguyen/icon-512.png", "tai-nguyen/hero.webp"]
