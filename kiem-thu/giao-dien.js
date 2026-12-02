@@ -10,7 +10,9 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   const loiJs = [], csp = []; p.on("pageerror", e => loiJs.push(e.message)); p.on("console", m => { const t = m.text(); if (/Content Security Policy|Refused to/.test(t)) csp.push(t); else if (m.type() === "error") loiJs.push(t); });
   await p.goto(U); await p.waitForSelector("main h1");
   console.log("1. Khởi động");
-  ok(/Tra cứu chính sách/.test(await p.locator("main h1").innerText()), "trang chủ không có tiêu đề");
+  ok(/chính sách hỗ trợ phát triển nông nghiệp/i.test(await p.locator("main h1").innerText()), "trang chủ không có tiêu đề");
+  ok(await p.evaluate(() => { const i = document.querySelector(".hero-anh"); return i && i.complete && i.naturalWidth > 0; }), "ảnh hero chưa nạp");
+  ok((await p.locator(".so").count()) === 0, "khối số liệu đã bị yêu cầu bỏ");
   ok((await p.locator(".tinhhuong").count()) >= 16, "thiếu thẻ tình huống/nhóm");
   ok(await p.evaluate(() => !document.querySelector('link[href*="googleapis"]')), "còn tải phông từ Google");
   ok(await p.evaluate(() => document.fonts.check('16px "Be Vietnam Pro"')), "phông Be Vietnam Pro chưa nạp từ máy chủ riêng");
