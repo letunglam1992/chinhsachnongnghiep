@@ -13,7 +13,7 @@ Công cụ tra cứu theo **Nghị quyết số 42/2026/NQ-HĐND** ngày 19/11/2
 - **Quy trình, thời hạn**: sơ đồ theo cơ quan; tính ngày hẹn (ngày làm việc, lễ, Tết âm lịch, nghỉ bù).
 - **Tính nhanh mức hỗ trợ** (10 nội dung) có hạn mức và cảnh báo điều kiện.
 - **Điền Mẫu số 01, 02 → tải file Word `.docx`** (tự ghép gói OOXML, không thư viện ngoài), đọc số tiền bằng chữ.
-- **Giải đáp, kiến nghị, phản ánh**: soạn sẵn thư gửi hộp thư snnmt@sonla.gov.vn (mở ứng dụng thư của người dùng, có nút sao chép; trang không tự gửi).
+- **Câu hỏi, kiến nghị, phản ánh**: soạn sẵn thư gửi hộp thư snnmt@sonla.gov.vn (mở ứng dụng thư của người dùng, có nút sao chép; trang không tự gửi).
 - **Chạy khi mất mạng** (service worker), cài như ứng dụng; phông chữ nhúng sẵn (không gọi Google); CSP chặt.
 
 ## Chạy, kiểm thử

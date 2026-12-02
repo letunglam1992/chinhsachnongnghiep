@@ -75,8 +75,8 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok(/lãi suất/i.test(await p.locator("main h1").innerText().catch(() => "")), "mất mạng không mở được trang");
   await ctx.setOffline(false);
 
-  console.log("7b. Giải đáp, kiến nghị, phản ánh (mailto)");
-  await p.goto(U); ok((await p.locator('#nav a[href="#gop-y"]').count()) === 1, "thiếu mục điều hướng Giải đáp, kiến nghị");
+  console.log("7b. Câu hỏi, kiến nghị, phản ánh (mailto)");
+  await p.goto(U); ok((await p.locator('#nav a[href="#gop-y"]').count()) === 1, "thiếu mục điều hướng Câu hỏi, kiến nghị");
   await p.goto(U + "#cs-d7-6"); await p.click("[data-gopy=d7-6]"); await p.waitForSelector("#thu-lk");
   ok(/Khoản 6 Điều 7/.test(await p.locator("#thu-td").innerText()), "tiêu đề thư chưa gắn chính sách");
   await p.click("[data-gloai=Phản\\ ánh]").catch(async () => { await p.locator("button.vien", { hasText: "Phản ánh" }).click(); });

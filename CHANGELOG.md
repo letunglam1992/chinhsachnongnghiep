@@ -2,7 +2,7 @@
 
 ## 2.1.0
 - Trang chủ: khối giới thiệu nền xanh đậm kèm ảnh vùng cao Sơn La; bỏ khối số liệu; thêm ảnh tàu bay không người lái và điện mặt trời; thêm dòng thiết kế ở chân thanh bên.
-- Mới: màn hình **Giải đáp, kiến nghị, phản ánh** soạn thư gửi snnmt@sonla.gov.vn (mailto, sao chép nội dung); nút "Hỏi đáp về chính sách này" ở trang chi tiết; khối hộp thư ở trang chủ.
+- Mới: màn hình **Câu hỏi, kiến nghị, phản ánh** soạn thư gửi snnmt@sonla.gov.vn (mailto, sao chép nội dung); nút "Hỏi đáp về chính sách này" ở trang chi tiết; khối hộp thư ở trang chủ.
 - Sửa: ô nhập nhiều dòng dùng phông hệ thống thay vì phông đơn cách.
 
 ## 2.0.0

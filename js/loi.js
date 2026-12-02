@@ -218,9 +218,9 @@ function mauKhoi(M1, M2) {
   return { m1: m1, m2: m2, tatca: m1.concat([{ k: "ngat" }], m2) };
 }
 
-/* ---- Giải đáp, kiến nghị, phản ánh: soạn thư gửi hộp thư của Sở (mở ứng dụng thư của người dùng; trang không tự gửi) ---- */
+/* ---- Câu hỏi, kiến nghị, phản ánh: soạn thư gửi hộp thư của Sở (mở ứng dụng thư của người dùng; trang không tự gửi) ---- */
 var HOP_THU = "snnmt@sonla.gov.vn";
-var LOAI_GOP_Y = ["Giải đáp", "Kiến nghị", "Phản ánh"];
+var LOAI_GOP_Y = ["Câu hỏi", "Kiến nghị", "Phản ánh"];
 function soanThu(f) {
   var cs = f.cs ? byId(f.cs) : null, loai = LOAI_GOP_Y.indexOf(f.loai) >= 0 ? f.loai : LOAI_GOP_Y[0];
   var t = function (v) { return String(v || "").trim(); }, dong = function (nhan, v) { return t(v) ? nhan + ": " + t(v) : ""; };
