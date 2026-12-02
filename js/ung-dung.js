@@ -306,5 +306,15 @@ $("#mo-menu").addEventListener("click", function () { var b = $("#ben"), o = b.c
 $("#doi-nen").addEventListener("click", function () { var r = document.documentElement, n = r.getAttribute("data-theme") === "dark" ? "light" : "dark"; r.setAttribute("data-theme", n); try { localStorage.setItem("nq42-theme", n); } catch (e) {} });
 try { var q0 = new URLSearchParams(location.search).get("q"); if (q0 && q0.trim()) { S.q = q0.trim(); $("#o-tim").value = S.q; if (!location.hash || location.hash === "#tim-kiem") history.replaceState(null, "", "?q=" + encodeURIComponent(S.q) + "#tim-kiem"); } } catch (e) {}
 render();
-if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  var coSW = !!navigator.serviceWorker.controller;   // đã có bản cũ đang chạy: lần đổi sau là bản cập nhật
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (!coSW || document.querySelector(".cap-nhat")) return;
+    var d = document.createElement("div"); d.className = "cap-nhat"; d.setAttribute("role", "status");
+    d.innerHTML = '<span>Có bản cập nhật mới.</span><button type="button">Tải lại</button>';
+    d.querySelector("button").addEventListener("click", function () { location.reload(); });
+    document.body.appendChild(d);
+  });
+  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+}
 })();
