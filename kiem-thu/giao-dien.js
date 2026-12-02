@@ -51,6 +51,15 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok(/điện mặt trời/i.test(await p2.locator("main .dong-cs").first().innerText()) && (await p2.inputValue("#o-tim")) === "dien mat troi", "mở bằng ?q= không khôi phục kết quả");
   await p2.close();
 
+  // Gõ từng ký tự như người dùng thật: ký tự đầu làm chuyển màn hình, các ký tự sau không được mất
+  await p.goto(U); await p.waitForSelector("main h1"); await p.click("#o-tim"); await p.keyboard.type("c", { delay: 20 }); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.activeElement.id === "o-tim"), "ô tìm kiếm mất tiêu điểm sau ký tự đầu tiên");
+  await p.keyboard.type("a phe", { delay: 130 }); await p.waitForTimeout(500);
+  ok((await p.inputValue("#o-tim")) === "ca phe", "mất ký tự khi gõ: \u201c" + await p.inputValue("#o-tim") + "\u201d");
+  ok(/tái canh cà phê/i.test(await p.locator("main .dong-cs").first().innerText()), "gõ xong chưa ra đúng kết quả cà phê");
+  await p.keyboard.press("Control+A"); await p.keyboard.type("dien mat troi", { delay: 70 }); await p.waitForTimeout(500);
+  ok((await p.inputValue("#o-tim")) === "dien mat troi", "mất ký tự khi gõ cụm dài");
+
   console.log("5. Bộ tính và tính thời hạn");
   await p.goto(U + "#cong-cu"); await p.fill("[data-k=debt]", "3000"); ok(/504/.test(await p.locator("#calc-kq .lon").innerText()), "lãi suất 3000 triệu phải ra 504");
   await p.click("[data-calcx=uav]"); ok(/125/.test(await p.locator("#calc-kq .lon").innerText()), "tàu bay 250 triệu phải ra 125");

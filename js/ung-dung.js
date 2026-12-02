@@ -241,7 +241,7 @@ function render(nav) {
   $("#nav").innerHTML = NAV.map(function (n) { return '<a class="nav" href="#' + n[0] + '"' + (n[0] === key ? ' aria-current="page"' : "") + ">" + ico(n[0]) + "<span>" + n[1] + "</span></a>"; }).join("");
   document.title = (tieu ? tieu + " – " : "") + TEN_APP;
   if (h !== "tim-kiem") { window.scrollTo(0, 0); if (location.search) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} } }
-  if (nav === true) { main.focus({ preventScroll: true }); }
+  if (nav === true && !(document.activeElement && document.activeElement.id === "o-tim")) { main.focus({ preventScroll: true }); }   // không cướp tiêu điểm khi người dùng đang gõ ở ô tìm kiếm
   var tb = $("#thong-bao"); if (tb) tb.textContent = h === "tim-kiem" ? LAST_N + " kết quả cho " + S.q : (nav === true ? tieu : "");
   $("#ben").classList.remove("mo"); $("#mo-menu").setAttribute("aria-expanded", "false");
 }
