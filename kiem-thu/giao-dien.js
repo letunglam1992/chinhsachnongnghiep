@@ -13,7 +13,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok(/chính sách hỗ trợ phát triển nông nghiệp/i.test(await p.locator("main h1").innerText()), "trang chủ không có tiêu đề");
   ok(await p.evaluate(() => { const i = document.querySelector(".hero-anh"); return i && i.complete && i.naturalWidth > 0; }), "ảnh hero chưa nạp");
   ok((await p.locator(".so").count()) === 0, "khối số liệu đã bị yêu cầu bỏ");
-  ok(await p.evaluate(() => [...document.querySelectorAll(".hero-tho img")].length === 2 && [...document.querySelectorAll(".hero-tho img")].every(i => i.complete && i.naturalWidth > 0)), "ảnh tàu bay / điện mặt trời chưa nạp");
+  ok((await p.locator(".hero-the, .hero-tho").count()) === 0, "khung ảnh tàu bay, điện mặt trời đã bị yêu cầu bỏ");
   ok((await p.locator(".tinhhuong").count()) >= 16, "thiếu thẻ tình huống/nhóm");
   ok(await p.evaluate(() => !document.querySelector('link[href*="googleapis"]')), "còn tải phông từ Google");
   ok(await p.evaluate(() => document.fonts.check('16px "Be Vietnam Pro"')), "phông Be Vietnam Pro chưa nạp từ máy chủ riêng");
