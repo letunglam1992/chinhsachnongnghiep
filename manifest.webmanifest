@@ -1,0 +1,16 @@
+{
+  "name": "Tra cứu chính sách hỗ trợ phát triển nông nghiệp – Sơn La 2026–2030",
+  "short_name": "Chính sách NN Sơn La",
+  "description": "Tra cứu chính sách, mức hỗ trợ, hồ sơ và thời hạn theo Nghị quyết số 42/2026/NQ-HĐND.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f2ec",
+  "theme_color": "#0d3327",
+  "icons": [
+    { "src": "tai-nguyen/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "tai-nguyen/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "tai-nguyen/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
