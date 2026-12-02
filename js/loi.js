@@ -217,3 +217,19 @@ function mauKhoi(M1, M2) {
   ];
   return { m1: m1, m2: m2, tatca: m1.concat([{ k: "ngat" }], m2) };
 }
+
+/* ---- Giải đáp, kiến nghị, phản ánh: soạn thư gửi hộp thư của Sở (mở ứng dụng thư của người dùng; trang không tự gửi) ---- */
+var HOP_THU = "snnmt@sonla.gov.vn";
+var LOAI_GOP_Y = ["Giải đáp", "Kiến nghị", "Phản ánh"];
+function soanThu(f) {
+  var cs = f.cs ? byId(f.cs) : null, loai = LOAI_GOP_Y.indexOf(f.loai) >= 0 ? f.loai : LOAI_GOP_Y[0];
+  var t = function (v) { return String(v || "").trim(); }, dong = function (nhan, v) { return t(v) ? nhan + ": " + t(v) : ""; };
+  var subject = "[Chính sách nông nghiệp - NQ 42/2026/NQ-HĐND] " + loai + (cs ? " về " + cs.ma : "");
+  var body = ["Kính gửi Sở Nông nghiệp và Môi trường tỉnh Sơn La,", "",
+    "Tôi xin gửi " + loai.toLowerCase() + " về chính sách hỗ trợ phát triển nông nghiệp theo Nghị quyết số 42/2026/NQ-HĐND ngày 19/11/2026 của HĐND tỉnh Sơn La.", "",
+    dong("Chính sách liên quan", cs ? cs.ma + ". " + cs.ten : ""), "", "Nội dung:", t(f.nd) || "………………………………", "",
+    "Thông tin người gửi:", dong("- Họ và tên", f.ten) || "- Họ và tên: ………", dong("- Đơn vị, địa chỉ", f.dv), dong("- Điện thoại", f.dt), dong("- Email", f.em), "", "Trân trọng cảm ơn."]
+    .filter(function (x, i, a) { return x !== "" || (a[i - 1] !== "" && a[i - 1] !== undefined); }).join("\n");
+  var href = "mailto:" + HOP_THU + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  return { to: HOP_THU, subject: subject, body: body, href: href, dai: href.length > 1800, ok: t(f.nd).length >= 10 };
+}

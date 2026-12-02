@@ -13,6 +13,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok(/chính sách hỗ trợ phát triển nông nghiệp/i.test(await p.locator("main h1").innerText()), "trang chủ không có tiêu đề");
   ok(await p.evaluate(() => { const i = document.querySelector(".hero-anh"); return i && i.complete && i.naturalWidth > 0; }), "ảnh hero chưa nạp");
   ok((await p.locator(".so").count()) === 0, "khối số liệu đã bị yêu cầu bỏ");
+  ok(await p.evaluate(() => [...document.querySelectorAll(".hero-tho img")].length === 2 && [...document.querySelectorAll(".hero-tho img")].every(i => i.complete && i.naturalWidth > 0)), "ảnh tàu bay / điện mặt trời chưa nạp");
   ok((await p.locator(".tinhhuong").count()) >= 16, "thiếu thẻ tình huống/nhóm");
   ok(await p.evaluate(() => !document.querySelector('link[href*="googleapis"]')), "còn tải phông từ Google");
   ok(await p.evaluate(() => document.fonts.check('16px "Be Vietnam Pro"')), "phông Be Vietnam Pro chưa nạp từ máy chủ riêng");
@@ -73,6 +74,17 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   await ctx.setOffline(true); await p.goto(U + "#cs-d4"); await p.waitForSelector("main h1", { timeout: 5000 }).catch(() => {});
   ok(/lãi suất/i.test(await p.locator("main h1").innerText().catch(() => "")), "mất mạng không mở được trang");
   await ctx.setOffline(false);
+
+  console.log("7b. Giải đáp, kiến nghị, phản ánh (mailto)");
+  await p.goto(U); ok((await p.locator('#nav a[href="#gop-y"]').count()) === 1, "thiếu mục điều hướng Giải đáp, kiến nghị");
+  await p.goto(U + "#cs-d7-6"); await p.click("[data-gopy=d7-6]"); await p.waitForSelector("#thu-lk");
+  ok(/Khoản 6 Điều 7/.test(await p.locator("#thu-td").innerText()), "tiêu đề thư chưa gắn chính sách");
+  await p.click("[data-gloai=Phản\\ ánh]").catch(async () => { await p.locator("button.vien", { hasText: "Phản ánh" }).click(); });
+  await p.fill("[data-g=nd]", "Hồ sơ đã nộp quá hạn nhưng chưa có kết quả giải quyết."); await p.fill("[data-g=ten]", "Lò Văn A");
+  const lk = await p.getAttribute("#thu-lk", "href");
+  ok(/^mailto:snnmt@sonla\.gov\.vn\?subject=/.test(lk) && /Ph%E1%BA%A3n%20%C3%A1nh/.test(lk) && /L%C3%B2%20V%C4%83n%20A/.test(lk), "liên kết mailto sai: " + lk.slice(0, 120));
+  ok(/snnmt@sonla\.gov\.vn/.test(await p.locator("main").innerText()), "chưa hiển thị địa chỉ hộp thư");
+  await p.goto(U); ok(/snnmt@sonla\.gov\.vn/.test(await p.locator("main").innerText()), "trang chủ thiếu khối hộp thư");
 
   console.log("8. CSP và lỗi JavaScript");
   ok(csp.length === 0, "vi phạm CSP: " + csp.slice(0, 2).join(" | "));

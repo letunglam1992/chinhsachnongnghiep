@@ -73,3 +73,20 @@ test("công cụ nhập văn bản: đọc ZIP và dựng cấu trúc", () => {
   assert.deepEqual(J(ph.VB[0].p.map(x => x[0])), [0, 1, 2]);
   assert.throws(() => cz.kiemTra(ph.VB), /thứ tự/);
 });
+
+test("soạn thư giải đáp, kiến nghị, phản ánh gửi hộp thư của Sở", () => {
+  const f = { loai: "Phản ánh", ten: "Lò Văn A", dv: "Bản Mai, xã Chiềng Mai", dt: "0912345678", em: "a@example.com", cs: "d7-6", nd: "Hồ sơ nộp đã quá 19 ngày làm việc nhưng chưa có kết quả." };
+  const r = C.soanThu(f), u = new URL(r.href);
+  assert.equal(r.to, "snnmt@sonla.gov.vn"); assert.equal(u.protocol, "mailto:"); assert.equal(u.pathname, "snnmt@sonla.gov.vn");
+  assert.equal(u.searchParams.get("subject"), "[Chính sách nông nghiệp - NQ 42/2026/NQ-HĐND] Phản ánh về Khoản 6 Điều 7");
+  const b = u.searchParams.get("body");
+  assert.match(b, /Kính gửi Sở Nông nghiệp và Môi trường tỉnh Sơn La/); assert.match(b, /Chính sách liên quan: Khoản 6 Điều 7\. Hỗ trợ sử dụng tàu bay/);
+  assert.match(b, /- Họ và tên: Lò Văn A/); assert.match(b, /- Điện thoại: 0912345678/); assert.match(b, /đã quá 19 ngày làm việc/);
+  assert.ok(r.ok && !r.dai); assert.ok(!/\n\n\n/.test(b), "không có hai dòng trống liên tiếp");
+});
+test("soạn thư: thiếu nội dung, loại lạ, nội dung quá dài", () => {
+  assert.equal(C.soanThu({ loai: "Giải đáp", nd: "ngắn" }).ok, false);
+  const x = C.soanThu({ loai: "không có", nd: "Nội dung đủ dài để hợp lệ." }); assert.match(x.subject, /Giải đáp$/); assert.ok(x.ok);
+  const dai = C.soanThu({ loai: "Kiến nghị", nd: "Một câu rất dài ".repeat(200) }); assert.ok(dai.dai);
+  assert.ok(!/undefined|null/.test(C.soanThu({}).body));
+});
