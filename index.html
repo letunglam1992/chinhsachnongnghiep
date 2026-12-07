@@ -22,11 +22,12 @@
 <script src="js/khoi-dong.js"></script>
 </head>
 <body>
+<button class="bo-qua" id="bo-qua" type="button">Bỏ qua tới nội dung</button>
 <div class="khung">
 <aside class="ben" id="ben" aria-label="Điều hướng">
 <a class="logo" href="#tong-quan"><i aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5cc59a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V11"/><path d="M12 11c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></i><span>Chính sách nông nghiệp<br>Sơn La 2026–2030</span></a>
 <nav id="nav" aria-label="Màn hình"></nav>
-<div class="chan">Công cụ tra cứu, không tiếp nhận hồ sơ.<br>Design by Lê Tùng Lâm - Sở Nông nghiệp và Môi trường tỉnh Sơn La</div>
+<div class="chan"><div class="co-chu" role="group" aria-label="Cỡ chữ"><span>Cỡ chữ</span><button class="vien" type="button" data-co="0" aria-label="Cỡ chữ chuẩn" aria-pressed="true">A</button><button class="vien" type="button" data-co="1" aria-label="Cỡ chữ lớn" aria-pressed="false">A+</button><button class="vien" type="button" data-co="2" aria-label="Cỡ chữ rất lớn" aria-pressed="false">A++</button></div>Công cụ tra cứu, không tiếp nhận hồ sơ.<br>Design by Lê Tùng Lâm - Sở Nông nghiệp và Môi trường tỉnh Sơn La<br><span id="phien-ban"></span></div>
 </aside>
 <div class="noi">
 <header class="dau">
@@ -46,6 +47,7 @@
 <script src="js/nguyen-van.js"></script>
 <script src="js/loi.js"></script>
 <script src="js/docx.js"></script>
+<script src="js/thu-vien/qrcode.min.js"></script>
 <script src="js/ung-dung.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@ function norm(s) {
 }
 
 /* ---- chỉ mục tìm kiếm ---- */
-var SYN = [["ca phe", "arabica", "ca phe che"], ["tau bay khong nguoi lai", "uav", "flycam", "drone", "may bay khong nguoi lai"], ["dien mat troi", "pin mat troi", "nang luong mat troi", "solar"], ["lai suat", "vay von", "tin dung", "ngan hang"], ["huu co", "organic"], ["cac bon", "carbon", "tin chi"], ["thuy san", "nguon loi thuy san"], ["htx", "hop tac xa"], ["lhhtx", "lien hop tac xa"], ["sam", "sam viet nam"], ["truy xuat", "ma so vung trong", "qr"], ["chung nhan", "giay chung nhan"], ["vung nguyen lieu", "nguyen lieu", "lien ket"], ["ho so", "mau 01", "mau 02", "mau 04"], ["thoi han", "ngay lam viec", "bao lau"], ["tran", "toi da", "muc toi da"]];
+var SYN = [["may bay phun thuoc", "tau bay khong nguoi lai", "may bay nong nghiep", "phun thuoc bang may bay"], ["tam pin", "dien mat troi", "pin nang luong mat troi"], ["nha khoa hoc", "chuyen gia", "ky su"], ["ho ngheo", "ho can ngheo", "dan toc thieu so", "thon dac biet kho khan"], ["thu hoi tien", "hoan tra", "tra lai tien ho tro"], ["don de nghi", "mau 01", "don xin ho tro"], ["bao nhieu tien", "muc ho tro", "muc toi da"], ["bao lau", "thoi han giai quyet", "ngay lam viec"], ["chu rung", "rung", "giao rung"], ["ca phe", "arabica", "ca phe che"], ["tau bay khong nguoi lai", "uav", "flycam", "drone", "may bay khong nguoi lai"], ["dien mat troi", "pin mat troi", "nang luong mat troi", "solar"], ["lai suat", "vay von", "tin dung", "ngan hang"], ["huu co", "organic"], ["cac bon", "carbon", "tin chi"], ["thuy san", "nguon loi thuy san"], ["htx", "hop tac xa"], ["lhhtx", "lien hop tac xa"], ["sam", "sam viet nam"], ["truy xuat", "ma so vung trong", "qr"], ["chung nhan", "giay chung nhan"], ["vung nguyen lieu", "nguyen lieu", "lien ket"], ["ho so", "mau 01", "mau 02", "mau 04"], ["thoi han", "ngay lam viec", "bao lau"], ["tran", "toi da", "muc toi da"]];
 function alts(t) { var a = [t]; SYN.forEach(function (g) { if (g.some(function (x) { return x === t || x.indexOf(t) === 0 && t.length >= 3; })) g.forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); }); return a; }
 CS.forEach(function (p) {
   p._ten = norm(p.ten + " " + p.ma + " " + NHOM[p.nhom]);
@@ -232,4 +232,39 @@ function soanThu(f) {
     .filter(function (x, i, a) { return x !== "" || (a[i - 1] !== "" && a[i - 1] !== undefined); }).join("\n");
   var href = "mailto:" + HOP_THU + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   return { to: HOP_THU, subject: subject, body: body, href: href, dai: href.length > 1800, ok: t(f.nd).length >= 10 };
+}
+
+/* Danh sách hồ sơ của một chính sách (tách từ Phụ lục II; viết hoa chữ đầu mỗi mục vì nguồn tách bằng dấu chấm phẩy) */
+function dsHoSo(p) { return p.hs.split("; ").map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }); }
+
+/* ---- Trích dẫn pháp lý ---- */
+var TEN_NQ = "Nghị quyết số 42/2026/NQ-HĐND ngày 19/11/2026 của Hội đồng nhân dân tỉnh Sơn La";
+function trichDan(p) { return p.ma + " " + TEN_NQ; }
+function trichDanDieu(d) { return "Điều " + d + " " + TEN_NQ; }
+
+/* ---- Phiếu tóm tắt (văn bản thuần, dùng để sao chép) ---- */
+function tomTatText(p) {
+  var L = ["PHIẾU TÓM TẮT CHÍNH SÁCH", p.ma + ". " + p.ten, TEN_NQ, "", "MỨC HỖ TRỢ"];
+  p.muc.forEach(function (x) { L.push("- " + x); });
+  L.push("", "ĐỐI TƯỢNG", p.dt, "", "ĐIỀU KIỆN");
+  p.dk.forEach(function (x) { L.push("- " + x); });
+  L.push("", "HỒ SƠ (Mẫu số 01, Mẫu số 02" + (p.chung ? "; hoặc Mẫu số 04 nếu lập hồ sơ chung" : "") + ")");
+  dsHoSo(p).forEach(function (x) { L.push("- " + x); });
+  L.push("", "THẨM QUYỀN", p.tq, "", "THỜI HẠN GIẢI QUYẾT", p.ngan ? "Không quá 10 ngày làm việc (thẩm định 07, phê duyệt 02)." : "Không quá 19 ngày làm việc (thẩm định 15, phê duyệt 03).");
+  if (p.duy) L.push("", "DUY TRÌ TÀI SẢN", p.duy);
+  L.push("", "LƯU Ý CHUNG"); QUY_TAC_CHUNG.forEach(function (x) { L.push("- " + x); });
+  L.push("", "Câu hỏi, kiến nghị, phản ánh: " + HOP_THU, "Tóm tắt mang tính tham khảo; đối chiếu bản Nghị quyết đã ký. Dữ liệu cập nhật " + PHIEN_BAN.ngay + ", phiên bản " + PHIEN_BAN.so + ".");
+  return L.join("\n");
+}
+
+/* ---- Trợ lý kiểm tra điều kiện: lọc chính sách theo đối tượng và nhu cầu ---- */
+function sangLoc(actor, needIds) {
+  var ids = []; (needIds || []).forEach(function (n) { var x = NHU_CAU.filter(function (c) { return c.id === n; })[0]; if (x) x.ids.forEach(function (i) { if (ids.indexOf(i) < 0) ids.push(i); }); });
+  var out = { phu: [], khong: [] };
+  ids.forEach(function (i) { var p = byId(i); if (!p) return; (p.who.indexOf(actor) >= 0 ? out.phu : out.khong).push(p); });
+  return out;
+}
+function ketLuanDK(p, tick) {
+  var dat = 0; p.dk.forEach(function (_, i) { if (tick[p.id + ":" + i]) dat++; });
+  return { dat: dat, tong: p.dk.length, du: dat === p.dk.length, thieu: p.dk.filter(function (_, i) { return !tick[p.id + ":" + i]; }) };
 }

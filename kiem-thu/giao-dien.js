@@ -20,7 +20,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
 
   console.log("2. Mọi màn hình: không tràn ngang, không lỗi (điện thoại 390px)");
   const m = await ctx.newPage(); await m.setViewportSize({ width: 390, height: 800 });
-  const ds = await p.evaluate(() => CS.map(c => "cs-" + c.id)), tuyen = ["tong-quan", "chinh-sach", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gioi-thieu", "tim-kiem"].concat(ds);
+  const ds = await p.evaluate(() => CS.map(c => "cs-" + c.id)), tuyen = ["tong-quan", "chinh-sach", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "du-dieu-kien", "gioi-thieu", "tim-kiem", "ts-tat-ca"].concat(ds, ds.map(x => "ts-" + x.slice(3)));
   await m.goto(U); await m.evaluate(() => { document.getElementById("o-tim").value = "ho tro"; });
   for (const r of tuyen) {
     await m.goto(U + "#" + r); await m.waitForSelector("main h1"); await m.waitForTimeout(40);
@@ -112,6 +112,77 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok(/^mailto:snnmt@sonla\.gov\.vn\?subject=/.test(lk) && /Ph%E1%BA%A3n%20%C3%A1nh/.test(lk) && /L%C3%B2%20V%C4%83n%20A/.test(lk), "liên kết mailto sai: " + lk.slice(0, 120));
   ok(/snnmt@sonla\.gov\.vn/.test(await p.locator("main").innerText()), "chưa hiển thị địa chỉ hộp thư");
   await p.goto(U); ok(/snnmt@sonla\.gov\.vn/.test(await p.locator("main").innerText()), "trang chủ thiếu khối hộp thư");
+
+  console.log("9. Tính năng mới: phiên bản, bỏ qua nội dung, cỡ chữ, phiếu tóm tắt, trợ lý, trích dẫn");
+  const pb = JSON.parse(fs.readFileSync(__dirname + "/../package.json", "utf8")).version;
+  await p.goto(U); await p.waitForSelector("main h1");
+  ok((await p.locator("#phien-ban").innerText()).includes("Phiên bản " + pb), "chân trang chưa ghi phiên bản " + pb);
+  await p.goto(U); await p.waitForSelector("main h1"); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press("Tab");
+  ok(await p.evaluate(() => document.activeElement.id === "bo-qua"), "Tab đầu tiên phải tới liên kết Bỏ qua tới nội dung");
+  ok(await p.evaluate(() => document.getElementById("bo-qua").getBoundingClientRect().top >= 0), "liên kết bỏ qua không hiện khi có tiêu điểm");
+  await p.keyboard.press("Enter"); ok(await p.evaluate(() => document.activeElement.id === "main"), "Enter ở liên kết bỏ qua phải đưa tiêu điểm tới nội dung");
+  const fs0 = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector("main p")).fontSize));
+  await p.click("[data-co='2']"); const fs2 = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector("main p")).fontSize));
+  ok(fs2 > fs0 * 1.25, "cỡ chữ A++ chưa tăng ~30%: " + fs0 + " → " + fs2);
+  await p.reload(); await p.waitForSelector("main h1"); ok(await p.evaluate(() => document.documentElement.getAttribute("data-co") === "2"), "cỡ chữ không được lưu sau khi tải lại");
+  await p.click("[data-co='0']");
+  // Cỡ chữ lớn nhất trên điện thoại không tràn ngang ở mọi màn hình
+  const mc = await b.newContext({ viewport: { width: 390, height: 800 } }); await mc.addInitScript(() => { try { localStorage.setItem("nq42-co", "2"); } catch (e) {} }); const mp = await mc.newPage();
+  for (const r of tuyen) { await mp.goto(U + "#" + r); await mp.waitForSelector("main h1"); const sw = await mp.evaluate(() => document.documentElement.scrollWidth); ok(sw <= 390, "A++ tràn ngang ở " + r + ": " + sw + "px"); }
+  await mc.close();
+  // Phiếu tóm tắt
+  await p.goto(U + "#cs-d7-6"); await p.click("[data-go='ts-d7-6']"); await p.waitForSelector(".a4");
+  ok(/Khoản 6 Điều 7/.test(await p.locator(".a4 h1").innerText()) && (await p.locator(".a4-qr svg").count()) === 1, "phiếu tóm tắt thiếu tiêu đề hoặc mã QR");
+  ok(/snnmt@sonla\.gov\.vn/.test(await p.locator(".a4-chan").innerText()) && /Phiên bản|phiên bản/.test(await p.locator(".a4-chan").innerText()), "chân phiếu thiếu hộp thư hoặc phiên bản");
+  ok(/Khoản 6 Điều 7.*Phiếu tóm tắt|Phiếu tóm tắt Khoản 6/.test(await p.title()), "tiêu đề tab của phiếu (tên file khi lưu PDF): " + await p.title());
+  await p.emulateMedia({ media: "print" });
+  ok(await p.evaluate(() => ["#ben", ".dau", "#quay-lai"].every(s => getComputedStyle(document.querySelector(s)).display === "none") && getComputedStyle(document.querySelector(".a4")).display !== "none"), "khi in phải ẩn thanh bên và thanh trên, giữ phiếu");
+  ok(await p.evaluate(() => document.querySelector(".a4").scrollWidth <= document.querySelector(".a4").clientWidth + 1), "phiếu khi in bị tràn ngang");
+  await p.emulateMedia({ media: "screen" });
+  await p.goto(U + "#ts-tat-ca"); await p.waitForSelector(".a4-bang"); ok((await p.locator(".a4-bang tbody tr").count()) === 17, "bảng tóm tắt phải đủ 17 dòng");
+  // Trợ lý điều kiện
+  await p.goto(U + "#du-dieu-kien"); await p.waitForSelector("main h1");
+  ok(/Chọn đối tượng/.test(await p.locator("#w-kq").innerText()), "trợ lý chưa hướng dẫn chọn");
+  await p.click("[data-wa='hgd']"); await p.click("[data-wn='sam']");
+  ok((await p.locator("#w-kq section.the").count()) >= 1 && /Không thuộc đối tượng/.test(await p.locator("#w-kq").innerText()), "hộ gia đình chọn sâm phải có kết quả và cảnh báo khoản 1, 2 Điều 6 không thuộc đối tượng");
+  const box = p.locator("#w-kq section.the input[type=checkbox]"); const n = await box.count(); await box.first().check();
+  ok(await p.evaluate(() => document.activeElement.type === "checkbox"), "tích điều kiện làm mất tiêu điểm");
+  ok(/Đã đáp ứng 1\//.test(await p.locator("#w-kq [id^=wk-] .chip").first().innerText()), "kết luận chưa cập nhật khi tích");
+  for (let i = 1; i < n - 0; i++) { if (await box.nth(i).isVisible().catch(() => false)) await box.nth(i).check().catch(() => {}); }
+  ok(/có thể lập hồ sơ/.test(await p.locator("#w-kq [id^=wk-] .chip").first().innerText()), "tích đủ điều kiện phải báo có thể lập hồ sơ");
+  await p.click("[data-act=w-xoa]"); ok(/Chọn đối tượng/.test(await p.locator("#w-kq").innerText()), "Làm lại từ đầu chưa xóa kết quả");
+  // Sao chép trích dẫn
+  const cc = await b.newContext({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] }); const cp = await cc.newPage();
+  await cp.goto(U + "#cs-d7-6"); await cp.waitForSelector("main h1"); await cp.click("[data-act=chep-td]");
+  ok((await cp.evaluate(() => navigator.clipboard.readText())) === "Khoản 6 Điều 7 Nghị quyết số 42/2026/NQ-HĐND ngày 19/11/2026 của Hội đồng nhân dân tỉnh Sơn La", "nội dung trích dẫn được sao chép sai");
+  ok(await cp.locator(".toast").isVisible(), "thiếu thông báo đã sao chép");
+  await cp.goto(U + "#van-ban"); await cp.waitForSelector("main h1"); await cp.click("[data-act=mo-het]"); await cp.locator("[data-act=chep-td-d][data-d='4']").click();
+  ok((await cp.evaluate(() => navigator.clipboard.readText())).startsWith("Điều 4 Nghị quyết số 42/2026/NQ-HĐND"), "trích dẫn Điều 4 sai");
+  await cc.close();
+  // Thứ bậc tiêu đề (không nhảy cấp) và độ tương phản WCAG AA ở cả hai giao diện
+  const duong = ["tong-quan", "chinh-sach", "du-dieu-kien", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "gioi-thieu", "cs-d4", "cs-d7-6", "ts-d5", "ts-tat-ca"];
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  for (const theme of ["light", "dark"]) {
+    const tc = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme }); const tp = await tc.newPage(); const xau = new Map(), nhay = [];
+    for (const r of duong) {
+      await tp.goto(U + "#" + r); await tp.waitForSelector("main h1"); await tp.waitForTimeout(40);
+      if (r === "van-ban") await tp.click("[data-act=mo-het]");
+      if (r === "du-dieu-kien") { await tp.click("[data-wa='dn']"); await tp.click("[data-wn='vung-nl']"); }
+      const kq = await tp.evaluate(() => {
+        const lv = [...document.querySelectorAll("main h1,main h2,main h3,main h4")].map(h => +h.tagName[1]); const bad = []; lv.forEach((x, i) => { if (i && x - lv[i - 1] > 1) bad.push(lv[i - 1] + "→" + x); });
+        const parse = s => { const m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null; const a = m[1].split(",").map(parseFloat); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; };
+        const bgOf = e => { const chain = []; for (let x = e; x; x = x.parentElement) { const q = parse(getComputedStyle(x).backgroundColor); if (q && q.a > 0) { chain.push(q); if (q.a >= 1) break; } } chain.reverse(); const b0 = parse(getComputedStyle(document.body).backgroundColor); let cur = [b0.r, b0.g, b0.b]; chain.forEach(q => { cur = [q.r * q.a + cur[0] * (1 - q.a), q.g * q.a + cur[1] * (1 - q.a), q.b * q.a + cur[2] * (1 - q.a)]; }); return cur; };
+        const out = [], seen = new Set(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+        while ((n = w.nextNode())) { const t = n.textContent.trim(); const e = n.parentElement; if (!t || !e || seen.has(e) || e.closest(".hero,script,style,[hidden],.sr,.a4-bang th,.toast,.bo-qua")) continue; const cs = getComputedStyle(e); const rc = e.getBoundingClientRect(); if (cs.visibility === "hidden" || cs.display === "none" || !rc.width || !rc.height) continue; seen.add(e); const fg = parse(cs.color), bg = bgOf(e); if (!fg) continue; out.push({ t: t.slice(0, 36), fg: [fg.r * fg.a + bg[0] * (1 - fg.a), fg.g * fg.a + bg[1] * (1 - fg.a), fg.b * fg.a + bg[2] * (1 - fg.a)], bg, size: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight) >= 600, cls: String(e.className || e.tagName) }); }
+        return { bad, out };
+      });
+      kq.bad.forEach(x => nhay.push(r + " " + x));
+      for (const x of kq.out) { const a = lum(x.fg), c = lum(x.bg), cr = (Math.max(a, c) + .05) / (Math.min(a, c) + .05), lon = x.size >= 24 || (x.size >= 18.66 && x.bold); if (cr < (lon ? 3 : 4.5)) xau.set(r + "|" + x.cls + "|" + cr.toFixed(2), r + " " + cr.toFixed(2) + " “" + x.t + "”"); }
+    }
+    if (theme === "light") ok(nhay.length === 0, "tiêu đề nhảy cấp: " + nhay.slice(0, 4).join("; "));
+    ok(xau.size === 0, "tương phản dưới WCAG AA (" + theme + "): " + [...xau.values()].slice(0, 4).join(" | "));
+    await tc.close();
+  }
 
   console.log("8. CSP và lỗi JavaScript");
   ok(csp.length === 0, "vi phạm CSP: " + csp.slice(0, 2).join(" | "));

@@ -222,3 +222,34 @@ LUUY.push(
 { n: "ra-soat", t: "Phụ lục II dòng 12 viện dẫn “điểm a khoản 7 Điều 7”", d: "Dòng 12 Phụ lục II (chứng nhận sản phẩm hữu cơ theo tiêu chuẩn quốc tế, khu vực, nước ngoài) ghi căn cứ “điểm a khoản 7 Điều 7”. Điểm a là đối tượng hỗ trợ; nội dung và mức hỗ trợ chi phí chứng nhận nằm ở điểm b.", c: "Phụ lục II dòng 12; khoản 7 Điều 7" },
 { n: "ra-soat", t: "Bản trình ký (.doc) và bản ký ban hành (PDF) khác nhau ở hai dòng Phụ lục II", d: "Đối chiếu toàn văn bản trình ký (tệp Word) với bản ký ban hành (PDF, ký ngày 19/11/2026) thấy khác nhau ở hai dòng của Phụ lục II. Dòng 10 (truy xuất nguồn gốc): bản ký ban hành ghi “Hợp đồng, hóa đơn, chứng từ chi phí…”, bản trình ký ghi “Hợp đồng, chứng từ chi phí…”. Dòng 13 (điểm giới thiệu, bán hàng): bản ký ban hành ghi “giấy chứng nhận còn hiệu lực”, bản trình ký ghi “giấy chứng nhận sản phẩm hữu cơ còn hiệu lực”. Ứng dụng dùng nội dung bản ký ban hành cho hai dòng này; phần nguyên văn Điều 1 đến Điều 13 lấy từ bản trình ký, các câu chữ khác đã đối chiếu khớp.", c: "Phụ lục II dòng 10, 13" }
 );
+
+/* ---- Phiên bản dữ liệu và lịch sử cập nhật ---- */
+var PHIEN_BAN = { so: "2.2.0", ngay: "07/12/2026", vanBan: "Nghị quyết số 42/2026/NQ-HĐND (bản ký ban hành ngày 19/11/2026)" };
+var LICH_SU = [
+{ so: "2.2.0", ngay: "07/12/2026", nd: ["Thêm phiếu tóm tắt từng chính sách (in, lưu PDF, có mã QR) và bảng tóm tắt tất cả chính sách.", "Thêm trợ lý kiểm tra điều kiện, nút sao chép trích dẫn, chỉnh cỡ chữ, bổ sung từ đồng nghĩa tại địa phương.", "Sửa độ tương phản giao diện tối, thứ bậc tiêu đề, thêm liên kết bỏ qua tới nội dung."] },
+{ so: "2.1.0", ngay: "12/2026", nd: ["Trang chủ mới có ảnh vùng cao Sơn La; màn hình Câu hỏi, kiến nghị, phản ánh gửi hộp thư snnmt@sonla.gov.vn; nút Quay lại."] },
+{ so: "2.0.0", ngay: "12/2026", nd: ["Nguyên văn Điều 1 đến Điều 13 sinh tự động từ tệp Word; xuất Mẫu 01, 02 dạng .docx; chạy khi mất mạng; sửa lỗi gõ tìm kiếm."] },
+{ so: "1.0.0", ngay: "12/2026", nd: ["Bản đầu: tra cứu 17 chính sách, hồ sơ, quy trình, tính mức hỗ trợ."] }
+];
+
+/* ---- Nhu cầu thường gặp (trợ lý kiểm tra điều kiện): nhóm các chính sách theo việc người dùng muốn làm ---- */
+var NHU_CAU = [
+{ id: "vay", t: "Vay vốn ngân hàng để sản xuất, chế biến, tiêu thụ", ids: ["d4"] },
+{ id: "ca-phe", t: "Tái canh, ghép cải tạo cà phê chè; trồng cây che bóng", ids: ["d5"] },
+{ id: "sam", t: "Trồng sâm Việt Nam (chuyên gia, vườn giống, trồng dưới tán rừng)", ids: ["d6-1", "d6-2", "d6-3"] },
+{ id: "huu-co", t: "Sản xuất hữu cơ: sản phẩm, chứng nhận, điểm bán, truyền thông", ids: ["d7-1", "d7-7", "d7-8", "d7-9"] },
+{ id: "quy-trinh", t: "Thuê chuyên gia, chế phẩm sinh học, truy xuất nguồn gốc", ids: ["d7-3", "d7-4", "d7-5"] },
+{ id: "tau-bay", t: "Mua tàu bay không người lái", ids: ["d7-6"] },
+{ id: "dien", t: "Lắp điện mặt trời tự sản xuất, tự tiêu thụ", ids: ["d7-10"] },
+{ id: "carbon", t: "Xây dựng dự án các-bon rừng", ids: ["d7-2"] },
+{ id: "vung-nl", t: "Xây dựng vùng nguyên liệu tập trung", ids: ["d8"] },
+{ id: "thuy-san", t: "Hoạt động bảo vệ nguồn lợi thủy sản của tổ chức cộng đồng", ids: ["d9"] }
+];
+
+/* Quy tắc chung áp dụng cho mọi chính sách (khoản 2 đến 6 Điều 3), dùng trong phiếu tóm tắt và trợ lý */
+var QUY_TAC_CHUNG = [
+"Hỗ trợ sau khi hoạt động, dự án hoàn thành và được kiểm tra, nghiệm thu (riêng lãi suất tín dụng và tổ chức cộng đồng thủy sản chi trả theo kỳ 06 tháng).",
+"Không hỗ trợ trùng lặp cùng một nội dung, hạng mục, khoản chi; trùng chính sách khác thì chọn một chính sách có lợi nhất.",
+"Tổng hỗ trợ một tổ chức trong thời hạn hiệu lực không quá 10.000 triệu đồng (không áp dụng với hộ gia đình, cá nhân, cộng đồng dân cư).",
+"Phải duy trì mục đích sử dụng tài sản được hỗ trợ (05 năm hoặc 03 năm tùy loại); kê khai sai, hưởng trùng hoặc không duy trì thì phải hoàn trả."
+];
