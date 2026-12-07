@@ -160,7 +160,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok((await cp.evaluate(() => navigator.clipboard.readText())).startsWith("Điều 4 Nghị quyết số 42/2026/NQ-HĐND"), "trích dẫn Điều 4 sai");
   await cc.close();
   // Thứ bậc tiêu đề (không nhảy cấp) và độ tương phản WCAG AA ở cả hai giao diện
-  const duong = ["tong-quan", "chinh-sach", "du-dieu-kien", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "gioi-thieu", "cs-d4", "cs-d7-6", "ts-d5", "ts-tat-ca", "thu-tuc", "tt-t2", "tt-x4"];
+  const duong = ["tong-quan", "chinh-sach", "du-dieu-kien", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "gioi-thieu", "cs-d4", "cs-d7-6", "ts-d5", "ts-tat-ca", "thu-tuc", "tt-t1", "tt-t2", "tt-x1", "tt-x4"];
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
   for (const theme of ["light", "dark"]) {
     const tc = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme }); const tp = await tc.newPage(); const xau = new Map(), nhay = [];
@@ -196,7 +196,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok(/Cấp xã số 4/.test(await p.locator("main").innerText()), "chuyển tới thủ tục cấp xã số 4");
   ok((await p.locator(".kf").count()) === 6, "tóm tắt nhanh cần 6 ô");
   ok((await p.locator(".buoc").count()) === 4, "cấp xã số 4 có 4 bước");
-  ok(await p.locator("main .canh").first().isVisible() && /Mục \(3\)/.test(await p.locator("main .canh").first().innerText()), "thiếu ghi chú về thủ tục cấp xã số 4");
+  ok(await p.locator("main .canh").first().isVisible() && /mục \(3\)/i.test(await p.locator("main .canh").first().innerText()), "thiếu ghi chú về thủ tục cấp xã số 4");
   ok(await p.evaluate(() => document.querySelector("main details").open === true), "cấp xã số 4: phần giấy tờ theo Phụ lục II phải mở sẵn");
   await p.locator("main input[data-ck='tt:x4:0']").check(); await p.locator("main input[data-ck='d7-6:0']").check(); await p.reload(); await p.waitForSelector(".kfs");
   ok(await p.locator("main input[data-ck='tt:x4:0']").isChecked() && await p.locator("main input[data-ck='d7-6:0']").isChecked(), "dấu kiểm danh mục hồ sơ của thủ tục không được lưu");
@@ -206,6 +206,23 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   await p.fill("#o-tim", "bo phan tiep nhan"); await p.waitForTimeout(400); ok(/Thủ tục hành chính \(\d+\)/.test(await p.locator("main").innerText()), "tìm kiếm chưa trả về thủ tục hành chính");
   await p.goto(U + "#ts-d5"); await p.waitForSelector(".a4"); ok(/Cấp xã số 2/.test(await p.locator(".a4").innerText()) && /Trung tâm Phục vụ hành chính công cấp xã/.test(await p.locator(".a4").innerText()), "phiếu tóm tắt thiếu thủ tục, nơi nộp");
   await p.goto(U + "#du-dieu-kien"); await p.click("[data-wa='tht']"); await p.click("[data-wn='ca-phe']"); ok(/Nộp hồ sơ:[\s\S]*Cấp xã số 2/.test(await p.locator("#w-kq").innerText()), "trợ lý điều kiện thiếu thủ tục nộp hồ sơ");
+  // Quy trình nội bộ (Phụ lục II) và hiệu chỉnh theo Nghị quyết
+  await p.goto(U + "#tt-t1"); await p.waitForSelector("#quy-trinh-noi-bo");
+  ok((await p.locator("#qt-ds .qt").count()) === 9, "cấp tỉnh số 1 phải có 9 bước nội bộ");
+  await p.fill("#qt-ngay", "2026-12-14"); await p.waitForTimeout(100);
+  ok(/Thứ Hai, 11\/01\/2027/.test(await p.locator("#qt-ds .kq").innerText()), "ngày dự kiến có kết quả cấp tỉnh số 1 phải là 11/01/2027: " + (await p.locator("#qt-ds .kq").innerText()).slice(0, 120));
+  ok(/Hạn dự kiến/.test(await p.locator("#qt-ds .qt").first().innerText()), "mỗi bước phải có hạn dự kiến");
+  await p.goto(U + "#tt-x1"); await p.waitForSelector("#quy-trinh-noi-bo");
+  const tieuBuoc = (await p.locator("#qt-ds .qt-nd > b").allInnerTexts()).join(" | ");
+  ok((await p.locator("#qt-ds .qt").count()) === 7 && !/Hội đồng thẩm định/.test(tieuBuoc) && /Cơ quan chủ trì thẩm định/.test(tieuBuoc), "quy trình cấp xã phải dùng cơ quan chủ trì thẩm định thay Hội đồng (theo Nghị quyết)");
+  ok(/Cá nhân vay vốn/.test(await p.locator("main").innerText()) && /thủ tục cấp tỉnh số 1/.test(await p.locator("main").innerText()), "cấp xã số 1 phải chỉ còn đối tượng cá nhân và dẫn sang cấp tỉnh số 1");
+  await p.goto(U + "#tt-t2"); ok(/khoản 1 Điều 6/.test(await p.locator("main").innerText()) && /khoản 3 Điều 6/.test(await p.locator("main").innerText()), "đối tượng thủ tục sâm phải tách theo khoản");
+  await p.goto(U + "#thu-tuc"); await p.click("[data-ttn='vay']");
+  ok(/Cấp xã số 1/.test(await p.locator("#tt-kq").innerText()) && (await p.locator("[data-ttd]").count()) === 2, "vay vốn: cá nhân một xã phải ra cấp xã số 1 và có chọn người vay");
+  await p.click("[data-ttd='1']"); ok(/Cấp tỉnh số 1/.test(await p.locator("#tt-kq").innerText()) && !/Cấp xã số 1/.test(await p.locator("#tt-kq").innerText()), "doanh nghiệp, hợp tác xã vay: theo Nghị quyết phải ra cấp tỉnh số 1");
+  await p.click("[data-ttn='ca-phe']"); ok((await p.locator("[data-ttd]").count()) === 0, "chỉ hiện chọn người vay khi chọn vay vốn");
+  await p.click("[data-ttx='1']"); ok(/Bộ phận Một cửa cấp tỉnh/.test(await p.locator("#tt-kq .canh").innerText()), "cà phê, từ 2 xã: phải nêu nơi nộp theo Nghị quyết");
+  await p.goto(U + "#luu-y"); ok(/Hội đồng thẩm định/.test(await p.locator("main").innerText()) && /Thẩm quyền Điều 4/.test(await p.locator("main").innerText()), "Lưu ý áp dụng thiếu các mục rà soát mới");
   // Mẫu 04
   await p.goto(U + "#dien-mau"); await p.click("[data-mtab='m4']"); await p.waitForSelector("#m4-raw");
   await p.fill("#m4-raw", "Lò Văn A\t012345678901\tBản Mai\tTái canh 1,5 ha\t12.000.000\nQuàng Thị B\t012345678902\tBản Pom\tChe bóng 2 ha\t8000000"); await p.fill("[data-m4=dm]", "Hợp tác xã Chiềng Mai"); await p.waitForTimeout(150);

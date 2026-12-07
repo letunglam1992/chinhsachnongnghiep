@@ -35,12 +35,14 @@ test("đối chiếu: hồ sơ theo Phụ lục II nằm trong thành phần h�
   }
 });
 test("chọn thủ tục theo nhu cầu và địa bàn", () => {
-  assert.deepEqual(J(C.chonThuTuc("vay", false).tt.map(t => t.id)), ["x1"]); assert.deepEqual(J(C.chonThuTuc("vay", true).tt.map(t => t.id)), ["t1"]);
+  assert.deepEqual(J(C.chonThuTuc("vay", false, false).tt.map(t => t.id)), ["x1"]);                  // cá nhân, một xã: cấp xã
+  for (const [x, dn] of [[true, false], [false, true], [true, true]]) assert.deepEqual(J(C.chonThuTuc("vay", x, dn).tt.map(t => t.id)), ["t1"], "vay x=" + x + " dn=" + dn);   // theo điểm d khoản 3 Điều 11 NQ: DN, HTX hoặc từ 2 xã: cấp tỉnh
   assert.deepEqual(J(C.chonThuTuc("sam", true).tt.map(t => t.id)), ["t2"]); assert.equal(C.chonThuTuc("sam", true).canh.length, 0);
   assert.deepEqual(J(C.chonThuTuc("ca-phe", false).tt.map(t => t.id)), ["x2"]); assert.equal(C.chonThuTuc("ca-phe", false).canh.length, 0);
   assert.equal(C.chonThuTuc("ca-phe", true).canh.length, 1, "từ 2 xã trở lên, thủ tục cấp xã: phải cảnh báo");
   assert.deepEqual(J(C.chonThuTuc("huu-co", false).tt.map(t => t.id)), ["x4"]); assert.deepEqual(J(C.chonThuTuc("quy-trinh", false).tt.map(t => t.id).sort()), ["t3", "x3", "x4"]);
-  assert.deepEqual(J(C.chonThuTuc("khong-co", false)), { tt: [], canh: [] });
+  assert.deepEqual(J(C.chonThuTuc("khong-co", false)), { tt: [], canh: [], tinh: false });
+  assert.equal(C.chonThuTuc("ca-phe", true).tinh, true); assert.equal(C.chonThuTuc("ca-phe", false).tinh, false); assert.equal(C.chonThuTuc("sam", false).tinh, true);
 });
 test("danh mục hồ sơ dạng văn bản và phiếu tóm tắt có thủ tục", () => {
   const t = C.tthcById("x2"), x = C.hoSoTthcText(t, { "tt:x2:0": true, "d5:2": true });

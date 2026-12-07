@@ -175,3 +175,13 @@ html[data-co="2"]{--fs:1.3}
 .kf b{font-size:calc(12px*var(--fs));letter-spacing:.05em;text-transform:uppercase;color:var(--vang);font-weight:600}
 .kf span{font-size:calc(14px*var(--fs));line-height:1.5}
 @media(max-width:860px){.kfs{grid-template-columns:minmax(0,1fr)}}
+
+/* Quy trình nội bộ: từng bước */
+.qt{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px solid var(--vien);align-items:start}
+.qt-tt{width:36px;height:30px;border-radius:8px;background:var(--chinh-nhat);color:var(--chinh-dam);font-weight:700;font-size:calc(12.5px*var(--fs));display:grid;place-items:center}
+:root[data-theme=dark] .qt-tt{color:var(--tieu-diem)}
+.qt-nd{display:grid;gap:3px;min-width:0}
+.qt-nh{margin:4px 0 0;padding-left:18px;display:grid;gap:4px;font-size:calc(13.5px*var(--fs))}
+.qt-tg{display:flex;flex-direction:column;gap:4px;align-items:flex-end;text-align:right;min-width:150px}
+@media(max-width:860px){.qt{grid-template-columns:44px minmax(0,1fr)}.qt-tg{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;min-width:0}}
+@media print{.qt{break-inside:avoid}}

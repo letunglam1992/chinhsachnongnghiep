@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2.4.0
+- **Quy trình nội bộ giải quyết 09 thủ tục** (Phụ lục II): từng bước, đơn vị chịu trách nhiệm, sản phẩm, thời gian; nhập ngày nhận hồ sơ để xem **hạn dự kiến từng bước** (loại cuối tuần, lễ, Tết); tìm kiếm trong quy trình.
+- **Khi Quyết định hoặc Phụ lục II khác Nghị quyết thì áp dụng theo Nghị quyết**: thẩm quyền Điều 4 (doanh nghiệp, hợp tác xã nộp cấp tỉnh), hoạt động từ 02 xã trở lên, đối tượng thủ tục vùng trồng sâm, thủ tục cấp xã số 4, bỏ "Hội đồng thẩm định" ở quy trình cấp xã. Mỗi điểm hiệu chỉnh có ghi chú trên trang thủ tục và trong Lưu ý áp dụng.
+- Bộ chọn "Tôi nộp hồ sơ ở đâu?" hỏi thêm người vay (doanh nghiệp, hợp tác xã hay cá nhân) khi chọn vay vốn.
+- Sửa chính tả văn bản nguồn: "số chính sách", "của hồ sơ", "các-bon", lặp từ "Phòng Phòng", "Chi cục Chi cục"; mọi lần sửa được ghi lại (`TTHC_SUA_LOI`, `QT_SUA_LOI`).
+- Điều 8: danh sách điều kiện bổ sung nghĩa vụ duy trì mục đích sử dụng công trình và hợp đồng liên kết (đã có ở mục Duy trì tài sản).
+- Công cụ `cong-cu/nhap-quy-trinh.js` sinh `js/quy-trinh.js` từ Phụ lục II (.docx), tự kiểm tra tổng thời gian.
+
 ## 2.3.0
 - **Mục Thủ tục hành chính** theo Quyết định số 3044/QĐ-UBND ngày 06/12/2026: 09 thủ tục (04 cấp tỉnh, 05 cấp xã), nguyên văn 11 mục, nơi nộp, trình tự từng bước, danh mục hồ sơ tích được (lưu trên trình duyệt, sao chép, in), điều kiện, đối tượng, mẫu đơn, căn cứ pháp lý.
 - Bộ chọn **"Tôi nộp hồ sơ ở đâu?"** theo nội dung và địa bàn (một xã, từ hai xã trở lên).

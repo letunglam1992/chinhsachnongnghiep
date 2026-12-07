@@ -18,7 +18,11 @@ function nhomDoan(dong) {
   for (const o of dong) { const l = typeof o === "string" ? o : o.t, moi = typeof o === "string" ? true : o.ind; if (!out.length || moi || BAT_DAU.test(l)) out.push(l); else out[out.length - 1] += (/[A-Za-zĐđ0-9]-$/.test(out[out.length - 1]) ? "" : " ") + l; }   // dấu gạch nối cuối dòng (NQ-/HĐND, các-/bon): nối liền
   return out.map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
 }
-function trichXuat(txt) {
+/* Sửa lỗi chính tả hiển nhiên của văn bản nguồn (đã được chủ dự án đồng ý). Mọi lần sửa được ghi vào js/tthc.js (biến TTHC_SUA_LOI). */
+const SUA_CHINH_TA = [[/sốhính(\s+)sách/g, "số chính$1sách"], [/cuẩ hồ sơ/g, "của hồ sơ"], [/cácbon/g, "các-bon"]];
+function suaChinhTa(txt) { const ghi = []; let kq = txt; for (const [re, thay] of SUA_CHINH_TA) { const n = (kq.match(re) || []).length; if (n) { kq = kq.replace(re, thay); ghi.push({ tu: re.source, thanh: thay, so: n }); } } return { txt: kq, ghi }; }
+function trichXuat(txt0) {
+  const sua = suaChinhTa(txt0), txt = sua.txt;
   const rows = txt.split("\n").map(raw => ({ t: raw.trim(), ind: /^\s{4,}/.test(raw) })).filter(o => o.t && !/^\d{1,3}$/.test(o.t)), all = rows.map(o => o.t);
   const i2 = all.findIndex(l => /^Phần II\./.test(l)); if (i2 < 0) throw new Error("Không thấy 'Phần II. NỘI DUNG CỦA THỦ TỤC HÀNH CHÍNH'");
   const iB = all.findIndex((l, i) => i > i2 && /^B\. CẤP XÃ/.test(l)), iA = all.findIndex((l, i) => i > i2 && /^A\. CẤP TỈNH/.test(l));
@@ -50,7 +54,7 @@ function trichXuat(txt) {
       thoiHan: nd(4).join(" "), doiTuong: nd(5), coQuan: nd(6).map(x => x.replace(/^- /, "")), ketQua: nd(7).join(" "), phi: nd(8).join(" "), mau: nd(9).map(x => x.replace(/^- /, "")), dieuKien: nd(10), canCu: nd(11).join(" ") };
     ds.push(tt);
   });
-  return { meta, ds };
+  return { meta, ds, sua: sua.ghi };
 }
 function kiemTra(r) {
   const e = []; if (r.ds.filter(t => t.cap === "tinh").length !== 4 || r.ds.filter(t => t.cap === "xa").length !== 5) e.push("Cần 4 thủ tục cấp tỉnh và 5 cấp xã");
@@ -61,7 +65,7 @@ if (require.main === module) {
   const vao = process.argv[2], ra = process.argv[3] || path.join(__dirname, "..", "js", "tthc.js");
   if (!vao) { console.error("Dùng: node cong-cu/nhap-tthc.js <quyet-dinh.pdf|.txt> [đầu-ra]"); process.exit(1); }
   const r = trichXuat(layText(vao)); kiemTra(r);
-  fs.writeFileSync(ra, "/* TỆP SINH TỰ ĐỘNG bởi cong-cu/nhap-tthc.js từ Quyết định công bố thủ tục hành chính. Không sửa tay. */\nvar TTHC_QD=" + JSON.stringify(r.meta) + ";\nvar TTHC=" + JSON.stringify(r.ds) + ";\n");
+  fs.writeFileSync(ra, "/* TỆP SINH TỰ ĐỘNG bởi cong-cu/nhap-tthc.js từ Quyết định công bố thủ tục hành chính. Không sửa tay. */\nvar TTHC_QD=" + JSON.stringify(r.meta) + ";\nvar TTHC=" + JSON.stringify(r.ds) + ";\nvar TTHC_SUA_LOI=" + JSON.stringify(r.sua) + ";\n");
   console.log("Đã ghi " + ra + ": " + r.ds.length + " thủ tục (" + r.ds.map(t => t.id).join(", ") + "), quyết định " + r.meta.so + " ngày " + r.meta.ngay + ".");
 }
-module.exports = { trichXuat, kiemTra, nhomDoan };
+module.exports = { trichXuat, kiemTra, nhomDoan, suaChinhTa };

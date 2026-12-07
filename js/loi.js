@@ -287,7 +287,7 @@ function cachThucText(t) { return t.cachThuc.join("; "); }
 function thuTucDong(p) {
   return tthcCuaCS(p).map(function (t) { return tenTT(t) + ". Nơi nộp: " + noiNop(t) + ". Cách thức: " + cachThucText(t) + ". Số lượng: " + t.soLuong.replace(/\.$/, "") + ". Phí, lệ phí: " + t.phi.replace(/\.$/, "") + ". Kết quả: " + t.ketQua.replace(/\.$/, "") + "."; });
 }
-function tthcVanBan(t) { if (t._vb) return t._vb; var x = [t.ten, t.thanhPhan.join(" "), t.doiTuong.join(" "), t.dieuKien.join(" "), t.coQuan.join(" "), t.ketQua, t.mau.join(" "), t.cachThuc.join(" ")]; t.buoc.forEach(function (b) { x.push(b.t, b.nd.join(" ")); }); return (t._vb = x.join(" ")); }
+function tthcVanBan(t) { if (t._vb) return t._vb; var x = [t.ten, t.thanhPhan.join(" "), t.doiTuong.join(" "), t.dieuKien.join(" "), t.coQuan.join(" "), t.ketQua, t.mau.join(" "), t.cachThuc.join(" ")]; t.buoc.forEach(function (b) { x.push(b.t, b.nd.join(" ")); }); var q = typeof QUY_TRINH === "undefined" ? null : quyTrinhCuaTT(t.id); if (q) q.buoc.forEach(function (b) { x.push(b.cv, b.ai, b.sp); }); return (t._vb = x.join(" ")); }
 /* Danh mục hồ sơ của một thủ tục, dạng văn bản để sao chép */
 function hoSoTthcText(t, tick) {
   var L = ["DANH MỤC HỒ SƠ", tenTT(t), TEN_QD, "", "Nơi nộp: " + noiNop(t), "Cách thức: " + cachThucText(t), "Số lượng: " + t.soLuong, "Thời hạn giải quyết: " + t.thoiHan, "Phí, lệ phí: " + t.phi, ""];
@@ -297,15 +297,18 @@ function hoSoTthcText(t, tick) {
   L.push("", "Dữ liệu cập nhật " + PHIEN_BAN.ngay + ", phiên bản " + PHIEN_BAN.so + ". Đối chiếu bản Quyết định đã ký.");
   return L.join("\n");
 }
-/* Chọn thủ tục theo nhu cầu và phạm vi địa bàn: nhieuXa = hoạt động trên địa bàn từ 02 xã, phường trở lên */
-function chonThuTuc(needId, nhieuXa) {
-  var n = NHU_CAU.filter(function (c) { return c.id === needId; })[0]; if (!n) return { tt: [], canh: [] };
+/* Chọn thủ tục theo nhu cầu và phạm vi địa bàn (áp dụng điểm d khoản 3 Điều 11 Nghị quyết):
+ * nhieuXa = hoạt động trên địa bàn từ 02 xã, phường trở lên; laDN = người vay là doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã (chỉ dùng cho nhu cầu "vay").
+ * Với nội dung chưa có thủ tục cấp tỉnh riêng mà hoạt động từ 02 xã trở lên: Nghị quyết giao UBND tỉnh; trả về thủ tục cấp xã tương ứng làm mẫu hồ sơ và kèm cảnh báo. */
+function chonThuTuc(needId, nhieuXa, laDN) {
+  var n = NHU_CAU.filter(function (c) { return c.id === needId; })[0]; if (!n) return { tt: [], canh: [], tinh: false };
   var ids = [], canh = [];
   n.ids.forEach(function (pid) { (TTHC_CS[pid] || []).forEach(function (tid) { if (ids.indexOf(tid) < 0) ids.push(tid); }); });
-  var ds = ids.map(tthcById).filter(Boolean);
-  if (needId === "vay") ds = ds.filter(function (t) { return nhieuXa ? t.cap === "tinh" : t.cap === "xa"; });
-  else if (nhieuXa && ds.every(function (t) { return t.cap === "xa"; })) canh.push("Nghị quyết (điểm d khoản 3 Điều 11) giao UBND tỉnh phê duyệt hoạt động trên địa bàn từ 02 xã, phường trở lên, nhưng Quyết định 3044/QĐ-UBND chưa công bố thủ tục cấp tỉnh riêng cho nội dung này. Hãy hỏi Sở Nông nghiệp và Môi trường về nơi nộp.");
-  return { tt: ds, canh: canh };
+  var ds = ids.map(tthcById).filter(Boolean), tinh = false;
+  if (needId === "vay") { tinh = !!(nhieuXa || laDN); ds = ds.filter(function (t) { return tinh ? t.cap === "tinh" : t.cap === "xa"; }); }
+  else if (nhieuXa && ds.every(function (t) { return t.cap === "xa"; })) { tinh = true; canh.push("Theo điểm d khoản 3 Điều 11 Nghị quyết, hoạt động trên địa bàn từ 02 xã, phường trở lên do UBND tỉnh phê duyệt; Sở Nông nghiệp và Môi trường chủ trì thẩm định và hồ sơ nộp tại Bộ phận Một cửa cấp tỉnh. Quyết định 3044/QĐ-UBND chưa công bố thủ tục cấp tỉnh riêng cho nội dung này: dùng hồ sơ, điều kiện, biểu mẫu của thủ tục cấp xã dưới đây, thay UBND cấp xã bằng UBND tỉnh, và hỏi Sở về cách nộp."); }
+  else tinh = ds.some(function (t) { return t.cap === "tinh"; });
+  return { tt: ds, canh: canh, tinh: tinh };
 }
 
 /* ---- Mẫu số 03 (Quyết định phê duyệt hỗ trợ) và Mẫu số 04 (Danh sách hộ, hồ sơ chung), theo Phụ lục I Quyết định số 3044/QĐ-UBND ---- */
@@ -371,4 +374,32 @@ function mauKhoi04(M) {
     { k: "p", d: [[T("Kèm theo: văn bản ủy quyền của các hộ; tài liệu chứng minh đáp ứng điều kiện hỗ trợ theo Phụ lục II.")], [T("Đầu mối cam kết thông tin kê khai là đúng sự thật và chịu trách nhiệm trước pháp luật.")]] },
     { k: "p", al: "right", d: [[T("……, ngày ….. tháng ….. năm ……", "i")], [T("ĐẠI DIỆN ĐẦU MỐI", "b")], [T("(Ký, ghi rõ họ tên, đóng dấu nếu có)", "i")]] }
   ];
+}
+
+/* ---- Hiệu chỉnh nội dung Quyết định 3044/QĐ-UBND theo Nghị quyết khi hai văn bản diễn đạt khác nhau (xem TTHC_GHI_CHU, LUUY) ---- */
+var HIEU_CHINH_NQ = [];
+(function () {
+  if (typeof TTHC === "undefined") return;
+  var ghi = function (id, nd) { HIEU_CHINH_NQ.push({ id: id, nd: nd }); };
+  var t1 = tthcById("t1"), x1 = tthcById("x1"), t2 = tthcById("t2"), x4 = tthcById("x4");
+  if (t1) { t1.doiTuong = t1.doiTuong.map(function (x) { return x.replace(/ trên địa bàn từ 02 xã, phường trở lên\.$/, ". Theo điểm d khoản 3 Điều 11 Nghị quyết, thủ tục này áp dụng đối với doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã và đối với hoạt động trên địa bàn từ 02 xã, phường trở lên."); }); ghi("t1", "đối tượng theo điểm d khoản 3 Điều 11"); }
+  if (x1) { x1.doiTuong = x1.doiTuong.map(function (x) { return x.replace(/^Doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã, cá nhân vay vốn/, "Cá nhân vay vốn").replace(/ trên địa bàn một xã, phường\.$/, " trên địa bàn một xã, phường. Theo điểm d khoản 3 Điều 11 Nghị quyết, doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã nộp theo thủ tục cấp tỉnh số 1."); }); ghi("x1", "đối tượng chỉ còn cá nhân trong một xã"); }
+  if (t2) { t2.doiTuong = ["Hỗ trợ thuê chuyên gia (khoản 1 Điều 6): " + byId("d6-1").dt, "Hỗ trợ xây dựng vườn sưu tập giống, vườn giống gốc (khoản 2 Điều 6): " + byId("d6-2").dt, "Hỗ trợ trồng sâm dưới tán rừng, mã số vùng trồng (khoản 3 Điều 6): " + byId("d6-3").dt]; ghi("t2", "đối tượng tách theo khoản 1, 2, 3 Điều 6"); }
+  if (x4) {
+    x4.doiTuong = x4.doiTuong.filter(function (x) { return !/chế phẩm sinh học/.test(x); });
+    var k = 0, chu = "abcdefghij"; x4.dieuKien = x4.dieuKien.map(function (x) { return /^[a-zđ]\)\s/.test(x) ? chu[k++] + x.slice(1) : x; });
+    ghi("x4", "bỏ đoạn đối tượng trùng, đánh lại ký hiệu mục (10)");
+  }
+  if (typeof QUY_TRINH !== "undefined") QUY_TRINH.forEach(function (q) { if (q.cap !== "xa") return; q.buoc.forEach(function (b) { if (/^Hội đồng thẩm định tổ chức thẩm định hồ sơ$/.test(b.cv)) { b.cv = "Cơ quan chủ trì thẩm định (cơ quan chuyên môn thuộc UBND cấp xã) thẩm định hồ sơ"; b.hc = "Phụ lục II ghi “Hội đồng thẩm định”; áp dụng theo Nghị quyết (điểm b khoản 3 Điều 11): cơ quan chủ trì thẩm định."; } }); });
+})();
+
+/* ---- Quy trình nội bộ (Phụ lục II Quyết định 3044/QĐ-UBND) ---- */
+function quyTrinhCuaTT(id) { return (typeof QUY_TRINH === "undefined" ? [] : QUY_TRINH).filter(function (q) { return q.id === id; })[0]; }
+function tongNgayQT(q) { return q.buoc.reduce(function (a, b) { return a + b.ngay; }, 0); }
+function ngayQTText(x) { return x === 0.25 ? "1/4 ngày" : (x === 0.5 ? "1/2 ngày" : (x === 0.75 ? "3/4 ngày" : String(x).replace(".", ",") + " ngày")); }
+/* Hạn dự kiến của từng bước theo ngày nhận đủ hồ sơ hợp lệ: cộng dồn thời gian các bước, tính ngày làm việc (bỏ cuối tuần, lễ, Tết) như bộ tính thời hạn */
+function lichQuyTrinh(q, khoa) {
+  var T = TT.thoiHan, d0 = T.tuKhoa(khoa); if (!q || !d0) return null;
+  var cum = 0, kq = q.buoc.map(function (b) { cum += b.ngay; var r = T.tinh({ ngayNhan: d0, soNgay: Math.ceil(cum - 1e-9), donVi: "ngày làm việc" }); return { b: b, cum: cum, han: r.ngayHen }; });
+  return { d0: d0, buoc: kq, cuoi: kq.length ? kq[kq.length - 1].han : null };
 }

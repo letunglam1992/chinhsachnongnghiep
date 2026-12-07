@@ -1,6 +1,6 @@
 {
   "name": "chinhsachnongnghiep",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "description": "Tra cứu chính sách hỗ trợ phát triển nông nghiệp Sơn La 2026–2030 (Nghị quyết số 42/2026/NQ-HĐND)",
   "scripts": {
@@ -8,7 +8,8 @@
     "test": "node --test \"kiem-thu/*.test.js\"",
     "test:ui": "node kiem-thu/giao-dien.js",
     "nhap-van-ban": "node cong-cu/nhap-nguyen-van.js",
-    "nhap-tthc": "node cong-cu/nhap-tthc.js"
+    "nhap-tthc": "node cong-cu/nhap-tthc.js",
+    "nhap-quy-trinh": "node cong-cu/nhap-quy-trinh.js"
   },
   "devDependencies": { "playwright": "^1.50.0" },
   "engines": { "node": ">=20" }
