@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 2.3.0
+- **Mục Thủ tục hành chính** theo Quyết định số 3044/QĐ-UBND ngày 06/12/2026: 09 thủ tục (04 cấp tỉnh, 05 cấp xã), nguyên văn 11 mục, nơi nộp, trình tự từng bước, danh mục hồ sơ tích được (lưu trên trình duyệt, sao chép, in), điều kiện, đối tượng, mẫu đơn, căn cứ pháp lý.
+- Bộ chọn **"Tôi nộp hồ sơ ở đâu?"** theo nội dung và địa bàn (một xã, từ hai xã trở lên).
+- Trang chính sách, phiếu tóm tắt, phiếu hồ sơ, trợ lý điều kiện nay ghi rõ thủ tục, nơi nộp, cách thức, số bộ, phí, kết quả; tìm kiếm có cả thủ tục; trang chủ có mục "Nộp hồ sơ ở đâu?".
+- **Mẫu số 04** (danh sách hộ: dán từ Excel, tự cộng số hộ và kinh phí) và **Mẫu số 03** (quyết định phê duyệt, số tiền bằng chữ) xuất Word; bảng Word tổng quát hóa.
+- Thêm 3 điểm rà soát giữa Nghị quyết và Quyết định (thẩm quyền Điều 4, thủ tục cấp xã số 4 thiếu tài liệu Phụ lục II, hoạt động từ 02 xã trở lên); phân loại cấp phê duyệt theo thủ tục.
+- Công cụ `cong-cu/nhap-tthc.js` sinh `js/tthc.js` từ Quyết định (PDF hoặc văn bản đã trích).
+- Ghi chú: bản Quyết định nhận được chưa kèm Phụ lục II (quy trình nội bộ).
+
 ## 2.2.0
 - **Phiếu tóm tắt** từng chính sách (khổ A4, in hoặc lưu PDF, có mã QR tới trang chi tiết, hộp thư, phiên bản dữ liệu) và **bảng tóm tắt tất cả chính sách**.
 - **Trợ lý "Tôi có đủ điều kiện không?"**: chọn đối tượng, nhu cầu, tích điều kiện đã đáp ứng để biết còn thiếu gì; nối sang phiếu hồ sơ.

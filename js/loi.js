@@ -18,9 +18,9 @@ CS.forEach(function (p) {
 });
 function has(h, x) { return (" " + h).indexOf(" " + x) >= 0; }
 function search(q, noSuggest) {
-  var n = norm(q).replace(/\s+/g, " ").trim(); if (!n) return { cs: [], dieu: [], mau: [], luuy: [], vb: [], toks: [], tong: 0 };
+  var n = norm(q).replace(/\s+/g, " ").trim(); if (!n) return { cs: [], dieu: [], mau: [], luuy: [], vb: [], tt: [], toks: [], tong: 0 };
   var toks = n.split(" ").filter(Boolean), pg = alts(n), units = pg.length > 1 ? [n] : toks;
-  var out = { cs: [], dieu: [], mau: [], luuy: [], vb: [], toks: pg.length > 1 ? pg : toks };
+  var out = { cs: [], dieu: [], mau: [], luuy: [], vb: [], tt: [], toks: pg.length > 1 ? pg : toks };
   var mk = n.match(/(?:khoan (\d+) )?dieu (\d+)/), mm = n.match(/mau (?:so )?0?(\d)/);
   CS.forEach(function (p) {
     var sc = 0;
@@ -40,7 +40,8 @@ function search(q, noSuggest) {
   MAU.forEach(function (m) { if (mm ? m.so === "0" + mm[1] : match("mau " + m.so + " " + m.ten + " " + m.ghi)) out.mau.push(m); });
   LUUY.forEach(function (l) { if (match(l.t + " " + l.d + " " + l.c)) out.luuy.push(l); });
   out.vb = searchVb(q, toks);
-  out.tong = out.cs.length + out.dieu.length + out.mau.length + out.luuy.length + out.vb.length;
+  if (typeof TTHC !== "undefined" && !(mk || mm)) TTHC.forEach(function (t) { if (match(tthcVanBan(t))) out.tt.push(t); });
+  out.tong = out.cs.length + out.dieu.length + out.mau.length + out.luuy.length + out.vb.length + out.tt.length;
   if (!out.tong && !noSuggest) {
     var s = suggest(n);
     if (s && s !== n) { var o2 = search(s, true); if (o2.tong) { o2.sua = s; o2.goc = q; return o2; } }
@@ -250,7 +251,8 @@ function tomTatText(p) {
   p.dk.forEach(function (x) { L.push("- " + x); });
   L.push("", "HỒ SƠ (Mẫu số 01, Mẫu số 02" + (p.chung ? "; hoặc Mẫu số 04 nếu lập hồ sơ chung" : "") + ")");
   dsHoSo(p).forEach(function (x) { L.push("- " + x); });
-  L.push("", "THẨM QUYỀN", p.tq, "", "THỜI HẠN GIẢI QUYẾT", p.ngan ? "Không quá 10 ngày làm việc (thẩm định 07, phê duyệt 02)." : "Không quá 19 ngày làm việc (thẩm định 15, phê duyệt 03).");
+  L.push("", "THẨM QUYỀN", p.tq, "", "NƠI NỘP VÀ CÁCH THỨC (" + TEN_QD + ")"); thuTucDong(p).forEach(function (x) { L.push("- " + x); });
+  L.push("", "THỜI HẠN GIẢI QUYẾT", p.ngan ? "Không quá 10 ngày làm việc (thẩm định 07, phê duyệt 02)." : "Không quá 19 ngày làm việc (thẩm định 15, phê duyệt 03).");
   if (p.duy) L.push("", "DUY TRÌ TÀI SẢN", p.duy);
   L.push("", "LƯU Ý CHUNG"); QUY_TAC_CHUNG.forEach(function (x) { L.push("- " + x); });
   L.push("", "Câu hỏi, kiến nghị, phản ánh: " + HOP_THU, "Tóm tắt mang tính tham khảo; đối chiếu bản Nghị quyết đã ký. Dữ liệu cập nhật " + PHIEN_BAN.ngay + ", phiên bản " + PHIEN_BAN.so + ".");
@@ -267,4 +269,106 @@ function sangLoc(actor, needIds) {
 function ketLuanDK(p, tick) {
   var dat = 0; p.dk.forEach(function (_, i) { if (tick[p.id + ":" + i]) dat++; });
   return { dat: dat, tong: p.dk.length, du: dat === p.dk.length, thieu: p.dk.filter(function (_, i) { return !tick[p.id + ":" + i]; }) };
+}
+
+/* ---- Thủ tục hành chính (Quyết định số 3044/QĐ-UBND): truy vấn dữ liệu trong js/tthc.js ---- */
+var TEN_QD = "Quyết định số 3044/QĐ-UBND ngày 06/12/2026 của Chủ tịch Ủy ban nhân dân tỉnh Sơn La";
+function tthcById(id) { return (typeof TTHC === "undefined" ? [] : TTHC).filter(function (t) { return t.id === id; })[0]; }
+function tthcCuaCS(p) { return (TTHC_CS[p.id] || []).map(tthcById).filter(Boolean); }
+function tenCap(t) { return t.cap === "tinh" ? "Cấp tỉnh" : "Cấp xã"; }
+function tenTT(t) { return tenCap(t) + " số " + t.stt + ": " + t.ten; }
+/* Cấp phê duyệt của một chính sách theo các thủ tục đã công bố: "tinh", "xa" hoặc "ca-hai" (Điều 4 có cả hai) */
+function capDuyet(p) { var c = tthcCuaCS(p).map(function (t) { return t.cap; }); var a = c.indexOf("tinh") >= 0, b = c.indexOf("xa") >= 0; return a && b ? "ca-hai" : (a ? "tinh" : "xa"); }
+/* Nơi nộp hồ sơ: lấy từ câu "gửi đến …" ở Bước 1 */
+function noiNop(t) { var b = t.buoc[0], tx = b ? b.nd.concat([b.t]).join(" ") : ""; var m = tx.match(/gửi đến\s+(.+?)\.\s/) || tx.match(/gửi đến\s+(.+?)\.$/); return m ? m[1].replace(/\s+/g, " ") : ""; }
+function soNgayTT(t) { var m = t.thoiHan.match(/(\d+)\s*ngày làm việc/); return m ? +m[1] : 0; }
+function cachThucText(t) { return t.cachThuc.join("; "); }
+/* Các dòng mô tả thủ tục dùng trong phiếu tóm tắt, bản sao chép */
+function thuTucDong(p) {
+  return tthcCuaCS(p).map(function (t) { return tenTT(t) + ". Nơi nộp: " + noiNop(t) + ". Cách thức: " + cachThucText(t) + ". Số lượng: " + t.soLuong.replace(/\.$/, "") + ". Phí, lệ phí: " + t.phi.replace(/\.$/, "") + ". Kết quả: " + t.ketQua.replace(/\.$/, "") + "."; });
+}
+function tthcVanBan(t) { if (t._vb) return t._vb; var x = [t.ten, t.thanhPhan.join(" "), t.doiTuong.join(" "), t.dieuKien.join(" "), t.coQuan.join(" "), t.ketQua, t.mau.join(" "), t.cachThuc.join(" ")]; t.buoc.forEach(function (b) { x.push(b.t, b.nd.join(" ")); }); return (t._vb = x.join(" ")); }
+/* Danh mục hồ sơ của một thủ tục, dạng văn bản để sao chép */
+function hoSoTthcText(t, tick) {
+  var L = ["DANH MỤC HỒ SƠ", tenTT(t), TEN_QD, "", "Nơi nộp: " + noiNop(t), "Cách thức: " + cachThucText(t), "Số lượng: " + t.soLuong, "Thời hạn giải quyết: " + t.thoiHan, "Phí, lệ phí: " + t.phi, ""];
+  t.thanhPhan.forEach(function (x, i) { L.push("[" + (tick && tick["tt:" + t.id + ":" + i] ? "x" : " ") + "] " + x); });
+  var cs = Object.keys(TTHC_CS).filter(function (k) { return TTHC_CS[k].indexOf(t.id) >= 0; }).map(byId);
+  cs.forEach(function (p) { L.push("", p.ma + ". " + p.ten); dsHoSo(p).forEach(function (x, i) { L.push("[" + (tick && tick[p.id + ":" + i] ? "x" : " ") + "] " + x); }); });
+  L.push("", "Dữ liệu cập nhật " + PHIEN_BAN.ngay + ", phiên bản " + PHIEN_BAN.so + ". Đối chiếu bản Quyết định đã ký.");
+  return L.join("\n");
+}
+/* Chọn thủ tục theo nhu cầu và phạm vi địa bàn: nhieuXa = hoạt động trên địa bàn từ 02 xã, phường trở lên */
+function chonThuTuc(needId, nhieuXa) {
+  var n = NHU_CAU.filter(function (c) { return c.id === needId; })[0]; if (!n) return { tt: [], canh: [] };
+  var ids = [], canh = [];
+  n.ids.forEach(function (pid) { (TTHC_CS[pid] || []).forEach(function (tid) { if (ids.indexOf(tid) < 0) ids.push(tid); }); });
+  var ds = ids.map(tthcById).filter(Boolean);
+  if (needId === "vay") ds = ds.filter(function (t) { return nhieuXa ? t.cap === "tinh" : t.cap === "xa"; });
+  else if (nhieuXa && ds.every(function (t) { return t.cap === "xa"; })) canh.push("Nghị quyết (điểm d khoản 3 Điều 11) giao UBND tỉnh phê duyệt hoạt động trên địa bàn từ 02 xã, phường trở lên, nhưng Quyết định 3044/QĐ-UBND chưa công bố thủ tục cấp tỉnh riêng cho nội dung này. Hãy hỏi Sở Nông nghiệp và Môi trường về nơi nộp.");
+  return { tt: ds, canh: canh };
+}
+
+/* ---- Mẫu số 03 (Quyết định phê duyệt hỗ trợ) và Mẫu số 04 (Danh sách hộ, hồ sơ chung), theo Phụ lục I Quyết định số 3044/QĐ-UBND ---- */
+function bangChu(v) { var n = parseInt(String(v || "").replace(/\D/g, ""), 10); return n ? docTien(n) : ""; }
+function soDong(v) { var d = String(v || "").replace(/\D/g, ""); return d ? parseInt(d, 10) : 0; }
+function ngayChu(s) { var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? "ngày " + m[3] + " tháng " + m[2] + " năm " + m[1] : "ngày ….. tháng ….. năm ……"; }
+var M3_RONG = { cap: "tinh", donVi: "", so: "", tenCS: "", dtSo: "", dtNgay: "", dtCq: "", dtNam: "", bbNgay: "", tdDv: "", tdSo: "", tdNgay: "", doiTuong: "", nd: "", kl: "", tien: "", nguon: "", chiTra: "", hinhThuc: "", soLan: "", sau2030: "", hoDS: "", namDT: "" };
+function mauKhoi03(M) {
+  var dots = function (v, n) { v = String(v || "").trim(); return v || "…".repeat(n || 14); }, T = function (x, f) { return [x, f || ""]; };
+  var tinh = M.cap !== "xa", donVi = tinh ? "TỈNH SƠN LA" : "XÃ/PHƯỜNG " + dots(M.donVi, 10), ten = tinh ? "ỦY BAN NHÂN DÂN TỈNH SƠN LA" : "ỦY BAN NHÂN DÂN XÃ/PHƯỜNG " + dots(M.donVi, 10);
+  var d1 = function (x) { return { k: "p", d: [[T(x)]] }; };
+  return [
+    { k: "p", d: [[T("Mẫu số 03. Quyết định phê duyệt hỗ trợ kinh phí thực hiện chính sách", "bi")]] },
+    { k: "p", al: "center", d: [[T("ỦY BAN NHÂN DÂN", "b")], [T(donVi, "b")]] },
+    { k: "p", al: "center", d: [[T("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "b")], [T("Độc lập - Tự do - Hạnh phúc", "b")]] },
+    { k: "p", d: [[T("Số: " + dots(M.so, 6) + "/QĐ-……")]] },
+    { k: "p", al: "right", d: [[T("……, ngày ….. tháng ….. năm ……", "i")]] },
+    { k: "p", al: "center", to: 15, d: [[T("QUYẾT ĐỊNH", "b")], [T("Phê duyệt hỗ trợ kinh phí thực hiện chính sách " + dots(M.tenCS, 20), "b")]] },
+    { k: "p", al: "center", d: [[T(ten, "b")]] },
+    d1("Căn cứ Luật Tổ chức chính quyền địa phương số 72/2025/QH15;"),
+    d1("Căn cứ Nghị quyết số 42/2026/NQ-HĐND ngày 19 tháng 11 năm 2026 của Hội đồng nhân dân tỉnh Sơn La;"),
+    d1("Căn cứ Quyết định số " + dots(M.dtSo, 5) + " " + (M.dtNgay ? ngayChu(M.dtNgay) : "ngày …") + " của " + dots(M.dtCq, 8) + " về việc giao dự toán ngân sách năm " + dots(M.dtNam, 5) + ";"),
+    d1("Căn cứ Biên bản kiểm tra, nghiệm thu " + ngayChu(M.bbNgay) + ";"),
+    d1("Theo đề nghị của " + dots(M.tdDv, 12) + " tại Báo cáo thẩm định số " + dots(M.tdSo, 5) + " " + (M.tdNgay ? ngayChu(M.tdNgay) : "ngày ……") + "."),
+    { k: "p", al: "center", d: [[T("QUYẾT ĐỊNH:", "b")]] },
+    { k: "p", d: [
+      [T("Điều 1. Hỗ trợ kinh phí cho tổ chức/cá nhân: " + dots(M.doiTuong, 16), "b")],
+      [T("1. Nội dung hỗ trợ: " + dots(M.nd, 16))], [T("2. Khối lượng/diện tích/quy mô được hỗ trợ: " + dots(M.kl, 14))],
+      [T("3. Số tiền hỗ trợ: " + (soDong(M.tien) ? fmt(soDong(M.tien)) : "………") + " đồng (Bằng chữ: " + (bangChu(M.tien) || "…………") + ")")],
+      [T("4. Nguồn kinh phí: " + dots(M.nguon, 14))], [T("5. Cơ quan, đơn vị chi trả: " + dots(M.chiTra, 10) + "; hình thức chi trả: " + dots(M.hinhThuc, 10))],
+      [T("6. Số lần hỗ trợ, số tiền và năm dự kiến nghiệm thu, thanh toán của từng lần (nếu hỗ trợ nhiều lần): " + dots(M.soLan, 14))],
+      [T("7. Phần hỗ trợ có thời điểm nghiệm thu, thanh toán sau ngày 31 tháng 12 năm 2030 (nếu có): " + (soDong(M.sau2030) ? fmt(soDong(M.sau2030)) : "………") + " đồng; phần này chỉ được thực hiện khi Hội đồng nhân dân tỉnh gia hạn thời hạn có hiệu lực của Nghị quyết hoặc ban hành nghị quyết mới quy định việc tiếp tục hỗ trợ.")],
+      [T("8. Danh sách hộ và số tiền của từng hộ (trường hợp hồ sơ chung theo Mẫu số 04): " + dots(M.hoDS, 14))]] },
+    d1("Điều 2. Tổ chức/cá nhân được hỗ trợ có trách nhiệm sử dụng kinh phí đúng mục đích, thực hiện đầy đủ cam kết, duy trì mục đích sử dụng trong thời hạn " + dots(M.namDT, 4) + " năm và hoàn trả kinh phí trong các trường hợp quy định tại khoản 6 Điều 3 Nghị quyết số 42/2026/NQ-HĐND; chịu sự kiểm tra, giám sát theo quy định."),
+    d1("Điều 3. Quyết định này có hiệu lực kể từ ngày ký. Các cơ quan, đơn vị (ghi cụ thể) và tổ chức/cá nhân có liên quan chịu trách nhiệm thi hành Quyết định này."),
+    { k: "p", d: [[T("Nơi nhận:", "b")], [T("- ………….")], [T("- ………….")]] },
+    { k: "p", al: "right", d: [[T("TM. ỦY BAN NHÂN DÂN", "b")], [T("CHỦ TỊCH", "b")]] }
+  ];
+}
+var M4_RONG = { kg: "", dm: "", dc: "", dt: "", nd: "", raw: "" };
+/* Dán từ Excel (cột cách nhau bằng Tab) hoặc gõ mỗi hộ một dòng, cột cách nhau bằng dấu chấm phẩy */
+function parseHo(raw) {
+  return String(raw || "").split(/\r?\n/).map(function (l) { return l.replace(/\s+$/, ""); }).filter(function (l) { return l.trim(); }).map(function (l) {
+    var c = l.indexOf("\t") >= 0 ? l.split("\t") : l.split(";"); c = c.map(function (x) { return x.trim(); });
+    return { ten: c[0] || "", cccd: c[1] || "", dc: c[2] || "", nd: c[3] || "", kp: c[4] || "" };
+  });
+}
+function tongHo(rows) { var t = 0; rows.forEach(function (r) { t += soDong(r.kp); }); return t; }
+function mauKhoi04(M) {
+  var dots = function (v, n) { v = String(v || "").trim(); return v || "…".repeat(n || 14); }, T = function (x, f) { return [x, f || ""]; };
+  var rows = parseHo(M.raw), tong = tongHo(rows);
+  return [
+    { k: "p", d: [[T("Mẫu số 04. Danh sách hộ gia đình, cá nhân đề nghị hỗ trợ (hồ sơ chung)", "bi")]] },
+    { k: "p", al: "center", d: [[T("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "b")], [T("Độc lập - Tự do - Hạnh phúc", "b")]] },
+    { k: "p", al: "center", to: 15, d: [[T("DANH SÁCH HỘ GIA ĐÌNH, CÁ NHÂN ĐỀ NGHỊ HỖ TRỢ", "b")], [T("Kính gửi: " + dots(M.kg, 30))]] },
+    { k: "p", d: [[T("Căn cứ Nghị quyết số 42/2026/NQ-HĐND ngày 19/11/2026 của Hội đồng nhân dân tỉnh Sơn La quy định một số chính sách hỗ trợ phát triển nông nghiệp trên địa bàn tỉnh Sơn La giai đoạn 2026 - 2030.")],
+      [T("Đầu mối lập hồ sơ (hợp tác xã/tổ hợp tác/trưởng thôn, bản, tiểu khu, tổ dân phố): " + dots(M.dm, 12) + "; địa chỉ: " + dots(M.dc, 12) + "; điện thoại: " + dots(M.dt, 12))],
+      [T("Nội dung đề nghị hỗ trợ (Điều 5 hoặc khoản 4 Điều 7 Nghị quyết): " + dots(M.nd, 20))]] },
+    { k: "bang", w: [500, 1700, 1400, 1400, 1500, 1300, 1271], al: ["center", "left", "left", "left", "left", "right", "left"], span: 5, sau: 1,
+      dau: ["STT", "Họ, tên chủ hộ/cá nhân", "Số định danh cá nhân", "Địa chỉ (thôn, bản)", "Nội dung, quy mô/khối lượng", "Kinh phí đề nghị (đồng)", "Ký hoặc điểm chỉ của hộ"],
+      hang: rows.map(function (r, i) { return [String(i + 1), r.ten, r.cccd, r.dc, r.nd, soDong(r.kp) ? fmt(soDong(r.kp)) : r.kp, ""]; }),
+      chan: ["Tổng cộng: " + (rows.length || "……") + " hộ", rows.length ? fmt(tong) : ""] },
+    { k: "p", d: [[T("Kèm theo: văn bản ủy quyền của các hộ; tài liệu chứng minh đáp ứng điều kiện hỗ trợ theo Phụ lục II.")], [T("Đầu mối cam kết thông tin kê khai là đúng sự thật và chịu trách nhiệm trước pháp luật.")]] },
+    { k: "p", al: "right", d: [[T("……, ngày ….. tháng ….. năm ……", "i")], [T("ĐẠI DIỆN ĐẦU MỐI", "b")], [T("(Ký, ghi rõ họ tên, đóng dấu nếu có)", "i")]] }
+  ];
 }

@@ -20,7 +20,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
 
   console.log("2. Mọi màn hình: không tràn ngang, không lỗi (điện thoại 390px)");
   const m = await ctx.newPage(); await m.setViewportSize({ width: 390, height: 800 });
-  const ds = await p.evaluate(() => CS.map(c => "cs-" + c.id)), tuyen = ["tong-quan", "chinh-sach", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "du-dieu-kien", "gioi-thieu", "tim-kiem", "ts-tat-ca"].concat(ds, ds.map(x => "ts-" + x.slice(3)));
+  const ds = await p.evaluate(() => CS.map(c => "cs-" + c.id)), tuyen = ["tong-quan", "chinh-sach", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "du-dieu-kien", "gioi-thieu", "tim-kiem", "ts-tat-ca", "thu-tuc"].concat(ds, ds.map(x => "ts-" + x.slice(3)), ["t1", "t2", "t3", "t4", "x1", "x2", "x3", "x4", "x5"].map(x => "tt-" + x));
   await m.goto(U); await m.evaluate(() => { document.getElementById("o-tim").value = "ho tro"; });
   for (const r of tuyen) {
     await m.goto(U + "#" + r); await m.waitForSelector("main h1"); await m.waitForTimeout(40);
@@ -160,7 +160,7 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
   ok((await cp.evaluate(() => navigator.clipboard.readText())).startsWith("Điều 4 Nghị quyết số 42/2026/NQ-HĐND"), "trích dẫn Điều 4 sai");
   await cc.close();
   // Thứ bậc tiêu đề (không nhảy cấp) và độ tương phản WCAG AA ở cả hai giao diện
-  const duong = ["tong-quan", "chinh-sach", "du-dieu-kien", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "gioi-thieu", "cs-d4", "cs-d7-6", "ts-d5", "ts-tat-ca"];
+  const duong = ["tong-quan", "chinh-sach", "du-dieu-kien", "ho-so", "quy-trinh", "cong-cu", "van-ban", "dien-mau", "luu-y", "gop-y", "gioi-thieu", "cs-d4", "cs-d7-6", "ts-d5", "ts-tat-ca", "thu-tuc", "tt-t2", "tt-x4"];
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
   for (const theme of ["light", "dark"]) {
     const tc = await b.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: theme }); const tp = await tc.newPage(); const xau = new Map(), nhay = [];
@@ -183,6 +183,42 @@ const ok = (c, m) => { if (c) dat++; else { loi++; console.log("  ✗ " + m); } 
     ok(xau.size === 0, "tương phản dưới WCAG AA (" + theme + "): " + [...xau.values()].slice(0, 4).join(" | "));
     await tc.close();
   }
+
+  console.log("10. Thủ tục hành chính (QĐ 3044/QĐ-UBND), Mẫu 03 và Mẫu 04");
+  await p.goto(U + "#thu-tuc"); await p.waitForSelector("main h1");
+  ok((await p.locator("main .dong-cs").count()) === 9, "danh sách phải có 9 thủ tục");
+  ok(/Cấp tỉnh \(4\)|cấp tỉnh \(4\)/i.test(await p.locator("main").innerText()) && /cấp xã \(5\)/i.test(await p.locator("main").innerText()), "thiếu nhóm 4 thủ tục cấp tỉnh và 5 cấp xã");
+  await p.click("[data-ttn='vay']"); ok(/Cấp xã số 1/.test(await p.locator("#tt-kq").innerText()) && !/Cấp tỉnh số 1/.test(await p.locator("#tt-kq").innerText()), "vay vốn, một xã phải ra cấp xã số 1");
+  await p.click("[data-ttx='1']"); ok(/Cấp tỉnh số 1/.test(await p.locator("#tt-kq").innerText()), "vay vốn, hai xã trở lên phải ra cấp tỉnh số 1");
+  await p.click("[data-ttn='ca-phe']"); ok(/Cấp xã số 2/.test(await p.locator("#tt-kq").innerText()) && (await p.locator("#tt-kq .canh").count()) === 1, "cà phê, hai xã trở lên phải có cảnh báo thiếu thủ tục cấp tỉnh");
+  await p.goto(U + "#cs-d7-6"); ok(/thủ tục hành chính/i.test(await p.locator("main").innerText()) && /Trung tâm Phục vụ hành chính công cấp xã/.test(await p.locator("main").innerText()), "trang chính sách thiếu thủ tục và nơi nộp");
+  await p.click("main button[data-go='tt-x4']"); await p.waitForSelector(".kfs");
+  ok(/Cấp xã số 4/.test(await p.locator("main").innerText()), "chuyển tới thủ tục cấp xã số 4");
+  ok((await p.locator(".kf").count()) === 6, "tóm tắt nhanh cần 6 ô");
+  ok((await p.locator(".buoc").count()) === 4, "cấp xã số 4 có 4 bước");
+  ok(await p.locator("main .canh").first().isVisible() && /Mục \(3\)/.test(await p.locator("main .canh").first().innerText()), "thiếu ghi chú về thủ tục cấp xã số 4");
+  ok(await p.evaluate(() => document.querySelector("main details").open === true), "cấp xã số 4: phần giấy tờ theo Phụ lục II phải mở sẵn");
+  await p.locator("main input[data-ck='tt:x4:0']").check(); await p.locator("main input[data-ck='d7-6:0']").check(); await p.reload(); await p.waitForSelector(".kfs");
+  ok(await p.locator("main input[data-ck='tt:x4:0']").isChecked() && await p.locator("main input[data-ck='d7-6:0']").isChecked(), "dấu kiểm danh mục hồ sơ của thủ tục không được lưu");
+  await p.goto(U + "#tt-t1"); await p.click("[data-ttq='t1']"); await p.waitForSelector("#th-kq"); ok(/19 ngày làm việc/.test(await p.locator("#th-kq .kq").innerText()), "Tính ngày hẹn từ thủ tục cấp tỉnh số 1 phải dùng 19 ngày");
+  await p.goto(U + "#tt-x2"); await p.click("[data-ttq='x2']"); await p.waitForSelector("#th-kq"); ok(/10 ngày làm việc/.test(await p.locator("#th-kq .kq").innerText()), "Tính ngày hẹn từ thủ tục cấp xã số 2 phải dùng 10 ngày");
+  await p.goto(U); ok(/Nộp hồ sơ ở đâu\?/.test(await p.locator("main").innerText()), "trang chủ thiếu mục Nộp hồ sơ ở đâu");
+  await p.fill("#o-tim", "bo phan tiep nhan"); await p.waitForTimeout(400); ok(/Thủ tục hành chính \(\d+\)/.test(await p.locator("main").innerText()), "tìm kiếm chưa trả về thủ tục hành chính");
+  await p.goto(U + "#ts-d5"); await p.waitForSelector(".a4"); ok(/Cấp xã số 2/.test(await p.locator(".a4").innerText()) && /Trung tâm Phục vụ hành chính công cấp xã/.test(await p.locator(".a4").innerText()), "phiếu tóm tắt thiếu thủ tục, nơi nộp");
+  await p.goto(U + "#du-dieu-kien"); await p.click("[data-wa='tht']"); await p.click("[data-wn='ca-phe']"); ok(/Nộp hồ sơ:[\s\S]*Cấp xã số 2/.test(await p.locator("#w-kq").innerText()), "trợ lý điều kiện thiếu thủ tục nộp hồ sơ");
+  // Mẫu 04
+  await p.goto(U + "#dien-mau"); await p.click("[data-mtab='m4']"); await p.waitForSelector("#m4-raw");
+  await p.fill("#m4-raw", "Lò Văn A\t012345678901\tBản Mai\tTái canh 1,5 ha\t12.000.000\nQuàng Thị B\t012345678902\tBản Pom\tChe bóng 2 ha\t8000000"); await p.fill("[data-m4=dm]", "Hợp tác xã Chiềng Mai"); await p.waitForTimeout(150);
+  ok(/Đã nhận\s*2\s*hộ/.test(await p.locator("#m4-tong").innerText()) && /20\.000\.000/.test(await p.locator("#m4-tong").innerText()), "Mẫu 04 chưa tính số hộ, tổng kinh phí");
+  ok(/Tổng cộng: 2 hộ/.test(await p.locator("#mau-pv").innerText()) && /Hợp tác xã Chiềng Mai/.test(await p.locator("#mau-pv").innerText()), "bản xem trước Mẫu 04 sai");
+  const [d4] = await Promise.all([p.waitForEvent("download"), p.click("[data-act=tai-doc]")]);
+  const x4 = cz.docZip(fs.readFileSync(await d4.path()), "word/document.xml").toString("utf8"); ok(/Mau-04/.test(d4.suggestedFilename()) && /Tổng cộng: 2 hộ/.test(x4) && /Quàng Thị B/.test(x4) && /gridSpan w:val="5"/.test(x4), "tệp .docx Mẫu 04 thiếu nội dung");
+  // Mẫu 03
+  await p.click("[data-mtab='m3']"); await p.waitForSelector("[data-m3=so]"); await p.click("[data-m3cs='d7-6']"); await p.fill("[data-m3=tien]", "125340000"); await p.waitForTimeout(150);
+  const pv3 = await p.locator("#mau-pv").innerText(); ok(/tàu bay không người lái/.test(pv3) && /Một trăm hai mươi lăm triệu ba trăm bốn mươi nghìn đồng/.test(pv3) && /ỦY BAN NHÂN DÂN/.test(pv3), "Mẫu 03 chưa điền theo chính sách và số tiền bằng chữ");
+  await p.click("[data-m3cap='xa']"); ok(/XÃ\/PHƯỜNG/.test(await p.locator("#mau-pv").innerText()), "chọn UBND cấp xã chưa đổi tiêu đề Mẫu 03");
+  const [d3] = await Promise.all([p.waitForEvent("download"), p.click("[data-act=tai-doc]")]);
+  const x3 = cz.docZip(fs.readFileSync(await d3.path()), "word/document.xml").toString("utf8"); ok(/Mau-03/.test(d3.suggestedFilename()) && /Điều 1\. Hỗ trợ kinh phí cho tổ chức\/cá nhân/.test(x3), "tệp .docx Mẫu 03 thiếu nội dung");
 
   console.log("8. CSP và lỗi JavaScript");
   ok(csp.length === 0, "vi phạm CSP: " + csp.slice(0, 2).join(" | "));

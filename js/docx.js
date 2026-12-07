@@ -31,12 +31,13 @@ function docxDoan(k) {
   return '<w:p><w:pPr><w:spacing w:after="120" w:line="300" w:lineRule="auto"/><w:jc w:val="' + (k.al || "left") + '"/></w:pPr>' + body + "</w:p>";
 }
 function docxBang(k) {
-  var W = [750, 2350, 850, 1100, 1500, 1300, 1550], tc = function (t, w, b, al) { return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="' + (al || "left") + '"/></w:pPr>' + docxRun(t, b ? "b" : "", 24) + "</w:p></w:tc>"; };
+  var W = k.w || [750, 2350, 850, 1100, 1500, 1300, 1550], span = k.span || 6, sau = k.sau || 0, al = k.al || ["center", "left", "left", "right", "right", "right", "right"];
+  var tc = function (t, w, b, a) { return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="' + (a || "left") + '"/></w:pPr>' + docxRun(t, b ? "b" : "", 24) + "</w:p></w:tc>"; };
   var bd = ["top", "left", "bottom", "right", "insideH", "insideV"].map(function (s) { return "<w:" + s + ' w:val="single" w:sz="4" w:space="0" w:color="000000"/>'; }).join("");
   var rows = '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + k.dau.map(function (t, i) { return tc(t, W[i], true, "center"); }).join("") + "</w:tr>";
-  k.hang.forEach(function (r) { rows += "<w:tr>" + r.map(function (t, i) { return tc(t, W[i], false, i === 0 ? "center" : (i > 2 ? "right" : "left")); }).join("") + "</w:tr>"; });
-  var wk = W.slice(0, 6).reduce(function (a, b) { return a + b; }, 0);
-  rows += "<w:tr>" + '<w:tc><w:tcPr><w:tcW w:w="' + wk + '" w:type="dxa"/><w:gridSpan w:val="6"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr>' + docxRun(k.chan[0], "b", 24) + "</w:p></w:tc>" + tc(k.chan[1], W[6], true, "right") + "</w:tr>";
+  k.hang.forEach(function (r) { rows += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map(function (t, i) { return tc(t, W[i], false, al[i]); }).join("") + "</w:tr>"; });
+  var wk = W.slice(0, span).reduce(function (a, b) { return a + b; }, 0);
+  rows += "<w:tr>" + '<w:tc><w:tcPr><w:tcW w:w="' + wk + '" w:type="dxa"/><w:gridSpan w:val="' + span + '"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr>' + docxRun(k.chan[0], "b", 24) + "</w:p></w:tc>" + tc(k.chan[1], W[span], true, "right") + (sau ? tc("", W[span + 1]) : "") + "</w:tr>";
   return '<w:tbl><w:tblPr><w:tblW w:w="' + W.reduce(function (a, b) { return a + b; }, 0) + '" w:type="dxa"/><w:tblBorders>' + bd + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + W.map(function (w) { return '<w:gridCol w:w="' + w + '"/>'; }).join("") + "</w:tblGrid>" + rows + "</w:tbl><w:p/>";
 }
 function taoDocx(khoi) {

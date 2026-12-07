@@ -14,7 +14,7 @@ var CS = [
   dt: "Doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã, cá nhân vay vốn tại tổ chức tín dụng để đầu tư phát triển sản xuất nông nghiệp, lâm nghiệp, thủy sản hoặc sơ chế, bảo quản, chế biến, tiêu thụ sản phẩm nông, lâm nghiệp, thủy sản trên địa bàn tỉnh.",
   dk: ["Có hợp đồng tín dụng ký với tổ chức tín dụng, chi nhánh ngân hàng nước ngoài hoạt động hợp pháp tại Việt Nam để thực hiện dự án đầu tư, phương án sản xuất, kinh doanh thuộc nội dung khoản 1 Điều 4.", "Hạn mức vốn vay từ 100 triệu đồng trở lên (doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã); từ 50 triệu đồng trở lên (cá nhân).", "Sử dụng vốn đúng mục đích; khoản vay chưa được hỗ trợ lãi suất từ chính sách khác; không áp dụng với khoản vay tại Ngân hàng Chính sách xã hội và khoản vay đã được ngân sách nhà nước hỗ trợ, cấp bù lãi suất.", "Không hỗ trợ lãi suất nợ gốc, lãi vay quá hạn kể từ thời điểm phát sinh quá hạn; không hỗ trợ phần lãi quá hạn, lãi chậm trả và các khoản phạt do vi phạm nghĩa vụ trả nợ."],
   pt: ["Thời gian hỗ trợ tối đa 04 năm (48 tháng) kể từ ngày giải ngân khoản vay đầu tiên, không sớm hơn ngày Nghị quyết có hiệu lực (01/12/2026).", "Chi trả định kỳ 06 tháng một lần theo văn bản của tổ chức tín dụng xác nhận dư nợ vay trong hạn, số lãi đã trả trong kỳ; quyết định phê duyệt ban hành một lần cho toàn bộ thời gian hỗ trợ (điểm đ khoản 3, điểm b khoản 4 Điều 11).", "Thời gian hỗ trợ sau 31/12/2030 (nếu có) thực hiện theo khoản 3 Điều 13."],
-  duy: "", tq: "UBND tỉnh phê duyệt đối với doanh nghiệp, HTX, LHHTX; nội dung còn lại do UBND cấp xã (điểm d khoản 3 Điều 11).", ngan: false,
+  duy: "", tq: "Hoạt động trên địa bàn từ 02 xã, phường trở lên: UBND tỉnh phê duyệt (thủ tục cấp tỉnh số 1); trên địa bàn một xã, phường: UBND cấp xã phê duyệt (thủ tục cấp xã số 1). Nghị quyết (điểm d khoản 3 Điều 11) còn ghi UBND tỉnh phê duyệt đối với doanh nghiệp, HTX, LHHTX, nên cần hỏi Sở trước khi nộp.", ngan: false,
   hs: "Hợp đồng tín dụng; dự án đầu tư hoặc phương án sản xuất, kinh doanh vay vốn; văn bản của tổ chức tín dụng xác nhận dư nợ vay trong hạn, số lãi trong hạn đã trả trong kỳ đề nghị hỗ trợ", chung: false, pl: "Điều 4" },
 { id: "d5", ma: "Điều 5", ten: "Hỗ trợ tái canh cà phê chè (Arabica) và cây che bóng trồng xen", nhom: "ca-phe", who: ["dn", "tht", "hgd"], calc: "coffee",
   syn: "ca phe arabica tai canh ghep cai tao cay che bong keo dau muong nhan bo man mac ca tram doi",
@@ -224,8 +224,9 @@ LUUY.push(
 );
 
 /* ---- Phiên bản dữ liệu và lịch sử cập nhật ---- */
-var PHIEN_BAN = { so: "2.2.0", ngay: "07/12/2026", vanBan: "Nghị quyết số 42/2026/NQ-HĐND (bản ký ban hành ngày 19/11/2026)" };
+var PHIEN_BAN = { so: "2.3.0", ngay: "07/12/2026", vanBan: "Nghị quyết số 42/2026/NQ-HĐND (bản ký ban hành ngày 19/11/2026) và Quyết định số 3044/QĐ-UBND ngày 06/12/2026 công bố thủ tục hành chính" };
 var LICH_SU = [
+{ so: "2.3.0", ngay: "07/12/2026", nd: ["Thêm mục Thủ tục hành chính: 09 thủ tục (04 cấp tỉnh, 05 cấp xã) theo Quyết định số 3044/QĐ-UBND, đủ 11 mục, nơi nộp, trình tự, danh mục hồ sơ tích được.", "Phiếu tóm tắt, trợ lý điều kiện, trang chính sách nay có nơi nộp, cách thức, số bộ hồ sơ, phí, kết quả; thêm Mẫu số 03 và Mẫu số 04 (nhập nhiều hộ, dán từ Excel) xuất Word.", "Bổ sung 3 điểm rà soát giữa Nghị quyết và Quyết định công bố thủ tục."] },
 { so: "2.2.0", ngay: "07/12/2026", nd: ["Thêm phiếu tóm tắt từng chính sách (in, lưu PDF, có mã QR) và bảng tóm tắt tất cả chính sách.", "Thêm trợ lý kiểm tra điều kiện, nút sao chép trích dẫn, chỉnh cỡ chữ, bổ sung từ đồng nghĩa tại địa phương.", "Sửa độ tương phản giao diện tối, thứ bậc tiêu đề, thêm liên kết bỏ qua tới nội dung."] },
 { so: "2.1.0", ngay: "12/2026", nd: ["Trang chủ mới có ảnh vùng cao Sơn La; màn hình Câu hỏi, kiến nghị, phản ánh gửi hộp thư snnmt@sonla.gov.vn; nút Quay lại."] },
 { so: "2.0.0", ngay: "12/2026", nd: ["Nguyên văn Điều 1 đến Điều 13 sinh tự động từ tệp Word; xuất Mẫu 01, 02 dạng .docx; chạy khi mất mạng; sửa lỗi gõ tìm kiếm."] },
@@ -253,3 +254,22 @@ var QUY_TAC_CHUNG = [
 "Tổng hỗ trợ một tổ chức trong thời hạn hiệu lực không quá 10.000 triệu đồng (không áp dụng với hộ gia đình, cá nhân, cộng đồng dân cư).",
 "Phải duy trì mục đích sử dụng tài sản được hỗ trợ (05 năm hoặc 03 năm tùy loại); kê khai sai, hưởng trùng hoặc không duy trì thì phải hoàn trả."
 ];
+
+/* ---- Thủ tục hành chính (Quyết định số 3044/QĐ-UBND ngày 06/12/2026): chính sách thuộc thủ tục nào ----
+ * t1..t4: thủ tục cấp tỉnh số 1..4; x1..x5: thủ tục cấp xã số 1..5 (xem js/tthc.js, sinh từ quyết định). */
+var TTHC_CS = {
+  "d4": ["t1", "x1"], "d5": ["x2"], "d6-1": ["t2"], "d6-2": ["t2"], "d6-3": ["t2"],
+  "d7-1": ["x4"], "d7-2": ["t3"], "d7-3": ["t3"], "d7-4": ["x3"], "d7-5": ["x4"], "d7-6": ["x4"], "d7-7": ["x4"], "d7-8": ["x4"], "d7-9": ["x4"], "d7-10": ["x4"],
+  "d8": ["t4"], "d9": ["x5"]
+};
+/* Ghi chú về chênh lệch giữa Quyết định công bố và Nghị quyết, hiện kèm theo từng thủ tục */
+var TTHC_GHI_CHU = {
+  t1: "Thủ tục này áp dụng khi hoạt động thực hiện trên địa bàn từ 02 xã, phường trở lên. Nếu chỉ trong một xã, phường thì nộp theo thủ tục cấp xã số 1. Nghị quyết (điểm d khoản 3 Điều 11) ghi UBND tỉnh phê duyệt Điều 4 đối với doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã; hai văn bản diễn đạt khác nhau, nên hỏi Sở Nông nghiệp và Môi trường trước khi nộp.",
+  x1: "Thủ tục này áp dụng khi hoạt động thực hiện trên địa bàn một xã, phường (kể cả doanh nghiệp, hợp tác xã). Nghị quyết (điểm d khoản 3 Điều 11) ghi UBND tỉnh phê duyệt Điều 4 đối với doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã; hai văn bản diễn đạt khác nhau, nên hỏi cơ quan tiếp nhận trước khi nộp.",
+  x4: "Mục (3) của Quyết định chỉ liệt kê Mẫu số 01 và Mẫu số 02, chưa nêu tài liệu chứng minh theo Phụ lục II Nghị quyết. Phần “Giấy tờ theo từng nội dung” bên dưới lấy từ Phụ lục II Nghị quyết để bạn chuẩn bị đủ hồ sơ. Mục (5) mở đầu bằng đối tượng của thủ tục chế phẩm sinh học, và mục (10) đánh ký hiệu a, b, c, e, f, g, h (không có d)."
+};
+LUUY.push(
+{ n: "ra-soat", t: "Thẩm quyền Điều 4: Nghị quyết và Quyết định 3044 diễn đạt khác nhau", d: "Nghị quyết (điểm d khoản 3 Điều 11): UBND tỉnh phê duyệt Điều 4 đối với doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã và hoạt động trên địa bàn từ 02 xã, phường trở lên. Quyết định 3044/QĐ-UBND: thủ tục cấp tỉnh số 1 áp dụng cho hoạt động từ 02 xã trở lên; thủ tục cấp xã số 1 áp dụng cho hoạt động trên địa bàn một xã, phường và ghi đối tượng gồm cả doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã. Doanh nghiệp, hợp tác xã hoạt động trong một xã nên hỏi Sở Nông nghiệp và Môi trường nộp ở cấp nào.", c: "Điểm d khoản 3 Điều 11 NQ 42/2026; thủ tục cấp tỉnh số 1, cấp xã số 1 QĐ 3044" },
+{ n: "ra-soat", t: "Thủ tục cấp xã số 4 (Quyết định 3044): thiếu tài liệu theo Phụ lục II, ký hiệu mục không liền", d: "Thủ tục cấp xã số 4 gộp 7 nội dung (hữu cơ, truy xuất nguồn gốc, tàu bay không người lái, chứng nhận hữu cơ, điểm giới thiệu bán hàng, truyền thông quảng cáo, điện mặt trời). Mục (3) chỉ liệt kê Mẫu số 01 và 02, không nêu tài liệu chứng minh của từng nội dung (Phụ lục II Nghị quyết có nêu). Mục (5) mở đầu bằng đối tượng của thủ tục chế phẩm sinh học. Mục (10) dùng ký hiệu a, b, c, e, f, g, h (không có d) và viện dẫn “điểm c khoản 1 Điều này”. Phần mềm hiển thị thêm tài liệu theo Phụ lục II để người dùng chuẩn bị đủ.", c: "Thủ tục cấp xã số 4 QĐ 3044; Phụ lục II NQ 42/2026" },
+{ n: "ra-soat", t: "Hoạt động từ 02 xã trở lên: Nghị quyết giao UBND tỉnh, Quyết định chưa có thủ tục cấp tỉnh cho mọi nội dung", d: "Điểm d khoản 3 Điều 11 Nghị quyết giao UBND tỉnh phê duyệt hoạt động, dự án, phương án thực hiện trên địa bàn từ 02 xã, phường trở lên. Quyết định 3044/QĐ-UBND chỉ công bố thủ tục cấp tỉnh cho Điều 4, Điều 6, khoản 2 và 3 Điều 7, Điều 8. Với Điều 5, khoản 4 Điều 7, các điểm còn lại của Điều 7 và Điều 9, nếu hoạt động trải trên từ 02 xã trở lên thì nên hỏi Sở Nông nghiệp và Môi trường về nơi nộp.", c: "Điểm d khoản 3 Điều 11 NQ 42/2026; Phần I Phụ lục I QĐ 3044" }
+);
